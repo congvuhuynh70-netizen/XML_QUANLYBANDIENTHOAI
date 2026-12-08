@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="TaiKhoan">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TenDangNhap" type="xs:string" minOccurs="1" />
+              <xs:element name="MatKhau" type="xs:string" minOccurs="1" />
+              <xs:element name="MaNV" type="xs:string" minOccurs="1" />
+              <xs:element name="Quyen" type="xs:string" minOccurs="1" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="PK_TaiKhoan">
+      <xs:selector xpath="TaiKhoan" />
+      <xs:field xpath="TenDangNhap" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

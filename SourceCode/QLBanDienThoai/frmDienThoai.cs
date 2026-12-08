@@ -1,0 +1,372 @@
+using System;
+using System.Data;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace QLBanDienThoai
+{
+    public class frmDienThoai : Form
+    {
+        private readonly TaoXML taoXml = new TaoXML();
+        private TextBox txtMaDT, txtTenDT, txtMauSac, txtSoLuong, txtDonGia, txtTimKiem;
+        private ComboBox cboHangSX, cboRAM, cboBoNho, cboBaoHanh, cboLocHang;
+        private DataGridView dgvDienThoai;
+
+        public frmDienThoai()
+        {
+            InitializeComponent();
+            TaiDanhSach();
+        }
+
+        private void InitializeComponent()
+        {
+            Text = "Quản Lý Danh Mục Điện Thoại Di Động";
+            BackColor = UITheme.PageBg;
+            Font = UITheme.RegularFont;
+            Size = new Size(1040, 650);
+
+            Panel header = UITheme.CreateHeaderBanner(
+                "QUẢN LÝ ĐIỆN THOẠI DI ĐỘNG (DienThoai.xml)",
+                "Thêm, sửa, xóa, tra cứu XPath, kiểm tra lược đồ DienThoai.xsd và xuất báo cáo Web XSLT");
+
+            GroupBox grpInput = new GroupBox
+            {
+                Text = " Thông tin chi tiết điện thoại ",
+                Font = UITheme.BoldFont,
+                ForeColor = UITheme.PrimaryDark,
+                BackColor = Color.White,
+                Dock = DockStyle.Top,
+                Height = 152,
+                Padding = new Padding(12)
+            };
+
+            txtMaDT = AddLabeledTextBox(grpInput, "Mã ĐT:", 18, 28, 68, 105);
+            txtTenDT = AddLabeledTextBox(grpInput, "Tên điện thoại:", 208, 28, 98, 215);
+            cboHangSX = AddLabeledCombo(grpInput, "Hãng SX:", 538, 28, 68, 130,
+                new[] { "Apple", "Samsung", "Xiaomi", "OPPO", "Vivo", "Realme", "Honor" });
+            cboBaoHanh = AddLabeledCombo(grpInput, "Bảo hành:", 755, 28, 72, 130,
+                new[] { "12 tháng", "18 tháng", "24 tháng", "6 tháng" });
+
+            cboRAM = AddLabeledCombo(grpInput, "RAM:", 18, 68, 68, 105,
+                new[] { "4GB", "6GB", "8GB", "12GB", "16GB", "24GB" });
+            cboBoNho = AddLabeledCombo(grpInput, "Bộ nhớ:", 208, 68, 98, 110,
+                new[] { "64GB", "128GB", "256GB", "512GB", "1TB" });
+            txtMauSac = AddLabeledTextBox(grpInput, "Màu sắc:", 432, 68, 65, 135);
+            txtSoLuong = AddLabeledTextBox(grpInput, "Tồn kho:", 645, 68, 62, 72);
+            txtDonGia = AddLabeledTextBox(grpInput, "Đơn giá:", 792, 68, 62, 135);
+
+            Button btnTaoMa = UITheme.CreateButton("Mã mới", UITheme.NeutralGray, 92, 32);
+            btnTaoMa.Location = new Point(18, 108);
+            btnTaoMa.Click += (s, e) => LamMoiInput();
+
+            Button btnThem = UITheme.CreateButton("Thêm", UITheme.SuccessGreen, 98, 32);
+            btnThem.Location = new Point(118, 108);
+            btnThem.Click += BtnThem_Click;
+
+            Button btnSua = UITheme.CreateButton("Sửa", UITheme.EditBlue, 98, 32);
+            btnSua.Location = new Point(224, 108);
+            btnSua.Click += BtnSua_Click;
+
+            Button btnXoa = UITheme.CreateButton("Xóa", UITheme.DangerRed, 98, 32);
+            btnXoa.Location = new Point(330, 108);
+            btnXoa.Click += BtnXoa_Click;
+
+            Button btnXsd = UITheme.CreateButton("Kiểm tra XSD", UITheme.TealXsd, 126, 32);
+            btnXsd.Location = new Point(438, 108);
+            btnXsd.Click += BtnXsd_Click;
+
+            Button btnXslt = UITheme.CreateButton("Hiển thị Web (XSLT)", UITheme.PurpleXslt, 168, 32);
+            btnXslt.Location = new Point(572, 108);
+            btnXslt.Click += (s, e) =>
+            {
+                string filter = cboLocHang.SelectedIndex > 0 ? cboLocHang.Text : txtTimKiem.Text.Trim();
+                taoXml.TimKiemXSLT(filter, "DienThoai", "XSLTDienThoai", true);
+            };
+
+            grpInput.Controls.AddRange(new Control[] { btnTaoMa, btnThem, btnSua, btnXoa, btnXsd, btnXslt });
+
+            Panel searchBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 46,
+                BackColor = Color.FromArgb(238, 245, 252),
+                Padding = new Padding(14, 7, 14, 7)
+            };
+
+            Label lblSearch = new Label
+            {
+                Text = "Tìm kiếm XPath (Mã / Tên ĐT):",
+                Font = UITheme.BoldFont,
+                AutoSize = true,
+                Location = new Point(16, 13)
+            };
+            txtTimKiem = new TextBox
+            {
+                Font = UITheme.RegularFont,
+                Location = new Point(228, 10),
+                Size = new Size(230, 26)
+            };
+
+            Label lblHang = new Label
+            {
+                Text = "Hãng SX:",
+                Font = UITheme.BoldFont,
+                AutoSize = true,
+                Location = new Point(474, 13)
+            };
+            cboLocHang = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = UITheme.RegularFont,
+                Location = new Point(544, 10),
+                Size = new Size(135, 26)
+            };
+            cboLocHang.Items.AddRange(new object[] { "-- Tất cả --", "Apple", "Samsung", "Xiaomi", "OPPO", "Vivo", "Realme" });
+            cboLocHang.SelectedIndex = 0;
+            cboLocHang.SelectedIndexChanged += (s, e) => ThucHienTimKiem();
+
+            Button btnTim = UITheme.CreateButton("Tìm kiếm", UITheme.PrimaryBlue, 105, 28);
+            btnTim.Location = new Point(692, 9);
+            btnTim.Click += (s, e) => ThucHienTimKiem();
+
+            Button btnTatCa = UITheme.CreateButton("Tất cả", UITheme.NeutralGray, 90, 28);
+            btnTatCa.Location = new Point(805, 9);
+            btnTatCa.Click += (s, e) =>
+            {
+                txtTimKiem.Clear();
+                cboLocHang.SelectedIndex = 0;
+                TaiDanhSach();
+            };
+
+            searchBar.Controls.AddRange(new Control[] { lblSearch, txtTimKiem, lblHang, cboLocHang, btnTim, btnTatCa });
+
+            Panel gridPanel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(12)
+            };
+
+            dgvDienThoai = new DataGridView { Dock = DockStyle.Fill };
+            UITheme.StyleDataGridView(dgvDienThoai);
+            dgvDienThoai.SelectionChanged += DgvDienThoai_SelectionChanged;
+            gridPanel.Controls.Add(dgvDienThoai);
+
+            Controls.Add(gridPanel);
+            Controls.Add(searchBar);
+            Controls.Add(grpInput);
+            Controls.Add(header);
+        }
+
+        private TextBox AddLabeledTextBox(Control parent, string label, int x, int y, int lblWidth, int txtWidth)
+        {
+            Label lbl = new Label
+            {
+                Text = label,
+                Font = UITheme.RegularFont,
+                ForeColor = UITheme.TextPrimary,
+                Location = new Point(x, y + 4),
+                Size = new Size(lblWidth, 22)
+            };
+            TextBox txt = new TextBox
+            {
+                Font = UITheme.RegularFont,
+                Location = new Point(x + lblWidth, y),
+                Size = new Size(txtWidth, 26)
+            };
+            parent.Controls.Add(lbl);
+            parent.Controls.Add(txt);
+            return txt;
+        }
+
+        private ComboBox AddLabeledCombo(Control parent, string label, int x, int y, int lblWidth, int cboWidth, string[] items)
+        {
+            Label lbl = new Label
+            {
+                Text = label,
+                Font = UITheme.RegularFont,
+                ForeColor = UITheme.TextPrimary,
+                Location = new Point(x, y + 4),
+                Size = new Size(lblWidth, 22)
+            };
+            ComboBox cbo = new ComboBox
+            {
+                Font = UITheme.RegularFont,
+                DropDownStyle = ComboBoxStyle.DropDown,
+                Location = new Point(x + lblWidth, y),
+                Size = new Size(cboWidth, 26)
+            };
+            cbo.Items.AddRange(items);
+            if (items.Length > 0) cbo.SelectedIndex = 0;
+            parent.Controls.Add(lbl);
+            parent.Controls.Add(cbo);
+            return cbo;
+        }
+
+        public void TaiDanhSach()
+        {
+            DataTable dt = taoXml.loadDataGridView("DienThoai.xml");
+            GanDuLieuGrid(dt);
+        }
+
+        private void GanDuLieuGrid(DataTable dt)
+        {
+            dgvDienThoai.DataSource = dt;
+            if (dgvDienThoai.Columns["MaDT"] != null) dgvDienThoai.Columns["MaDT"].HeaderText = "Mã ĐT";
+            if (dgvDienThoai.Columns["TenDT"] != null)
+            {
+                dgvDienThoai.Columns["TenDT"].HeaderText = "Tên điện thoại";
+                dgvDienThoai.Columns["TenDT"].FillWeight = 165;
+            }
+            if (dgvDienThoai.Columns["HangSX"] != null) dgvDienThoai.Columns["HangSX"].HeaderText = "Hãng SX";
+            if (dgvDienThoai.Columns["RAM"] != null) dgvDienThoai.Columns["RAM"].HeaderText = "RAM";
+            if (dgvDienThoai.Columns["BoNho"] != null) dgvDienThoai.Columns["BoNho"].HeaderText = "Bộ nhớ";
+            if (dgvDienThoai.Columns["MauSac"] != null) dgvDienThoai.Columns["MauSac"].HeaderText = "Màu sắc";
+            if (dgvDienThoai.Columns["SoLuong"] != null)
+            {
+                dgvDienThoai.Columns["SoLuong"].HeaderText = "Tồn kho";
+                dgvDienThoai.Columns["SoLuong"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvDienThoai.Columns["DonGia"] != null)
+            {
+                dgvDienThoai.Columns["DonGia"].HeaderText = "Đơn giá (VNĐ)";
+                dgvDienThoai.Columns["DonGia"].DefaultCellStyle.Format = "N0";
+                dgvDienThoai.Columns["DonGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvDienThoai.Columns["DonGia"].FillWeight = 125;
+            }
+            if (dgvDienThoai.Columns["BaoHanh"] != null) dgvDienThoai.Columns["BaoHanh"].HeaderText = "Bảo hành";
+        }
+
+        private void DgvDienThoai_SelectionChanged(object sender, EventArgs e)
+        {
+            if (dgvDienThoai.CurrentRow == null || dgvDienThoai.CurrentRow.Index < 0) return;
+            DataGridViewRow r = dgvDienThoai.CurrentRow;
+            txtMaDT.Text = r.Cells["MaDT"].Value?.ToString();
+            txtTenDT.Text = r.Cells["TenDT"].Value?.ToString();
+            cboHangSX.Text = r.Cells["HangSX"].Value?.ToString();
+            cboRAM.Text = r.Cells["RAM"].Value?.ToString();
+            cboBoNho.Text = r.Cells["BoNho"].Value?.ToString();
+            txtMauSac.Text = r.Cells["MauSac"].Value?.ToString();
+            txtSoLuong.Text = r.Cells["SoLuong"].Value?.ToString();
+            txtDonGia.Text = r.Cells["DonGia"].Value?.ToString();
+            cboBaoHanh.Text = r.Cells["BaoHanh"].Value?.ToString();
+        }
+
+        private void LamMoiInput()
+        {
+            txtMaDT.Text = taoXml.TaoMaTuDong("DT", "DienThoai.xml", "MaDT");
+            txtTenDT.Clear();
+            txtMauSac.Text = "Đen Titan";
+            txtSoLuong.Text = "10";
+            txtDonGia.Text = "15990000";
+            txtTenDT.Focus();
+        }
+
+        private string BuildInnerXml(out bool valid)
+        {
+            valid = false;
+            if (string.IsNullOrWhiteSpace(txtMaDT.Text) || string.IsNullOrWhiteSpace(txtTenDT.Text))
+            {
+                MessageBox.Show("Mã điện thoại và Tên điện thoại không được để trống!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return "";
+            }
+            if (!int.TryParse(txtSoLuong.Text.Trim(), out int sl) || sl < 0)
+            {
+                MessageBox.Show("Số lượng tồn kho phải là số nguyên không âm!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return "";
+            }
+            if (!long.TryParse(txtDonGia.Text.Trim().Replace(",", "").Replace(".", ""), out long gia) || gia < 0)
+            {
+                MessageBox.Show("Đơn giá phải là số nguyên không âm (VNĐ)!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return "";
+            }
+
+            valid = true;
+            return $"<MaDT>{TaoXML.EscapeXml(txtMaDT.Text)}</MaDT>" +
+                   $"<TenDT>{TaoXML.EscapeXml(txtTenDT.Text)}</TenDT>" +
+                   $"<HangSX>{TaoXML.EscapeXml(cboHangSX.Text)}</HangSX>" +
+                   $"<RAM>{TaoXML.EscapeXml(cboRAM.Text)}</RAM>" +
+                   $"<BoNho>{TaoXML.EscapeXml(cboBoNho.Text)}</BoNho>" +
+                   $"<MauSac>{TaoXML.EscapeXml(txtMauSac.Text)}</MauSac>" +
+                   $"<SoLuong>{sl}</SoLuong>" +
+                   $"<DonGia>{gia}</DonGia>" +
+                   $"<BaoHanh>{TaoXML.EscapeXml(cboBaoHanh.Text)}</BaoHanh>";
+        }
+
+        private void BtnThem_Click(object sender, EventArgs e)
+        {
+            string ma = txtMaDT.Text.Trim();
+            if (taoXml.KiemTraTonTai("DienThoai.xml", "MaDT", ma))
+            {
+                MessageBox.Show($"Mã điện thoại '{ma}' đã tồn tại trong DienThoai.xml!", "Trùng khóa chính", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string inner = BuildInnerXml(out bool ok);
+            if (!ok) return;
+
+            taoXml.Them("DienThoai.xml", $"<DienThoai>{inner}</DienThoai>");
+            TaiDanhSach();
+            MessageBox.Show("Đã thêm điện thoại mới vào DienThoai.xml thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnSua_Click(object sender, EventArgs e)
+        {
+            string ma = txtMaDT.Text.Trim();
+            if (!taoXml.KiemTraTonTai("DienThoai.xml", "MaDT", ma))
+            {
+                MessageBox.Show($"Không tìm thấy mã điện thoại '{ma}' để cập nhật!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string inner = BuildInnerXml(out bool ok);
+            if (!ok) return;
+
+            taoXml.Sua("DienThoai.xml", $"DienThoai[MaDT='{ma}']", inner, "DienThoai");
+            TaiDanhSach();
+            MessageBox.Show("Đã cập nhật thông tin điện thoại trong DienThoai.xml!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnXoa_Click(object sender, EventArgs e)
+        {
+            string ma = txtMaDT.Text.Trim();
+            if (string.IsNullOrEmpty(ma)) return;
+            if (taoXml.KiemTraTonTai("ChiTietHoaDon.xml", "MaDT", ma))
+            {
+                MessageBox.Show($"Điện thoại '{ma}' đã phát sinh trong ChiTietHoaDon.xml, không thể xóa!", "Ràng buộc dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (MessageBox.Show($"Bạn có chắc chắn muốn xóa điện thoại '{ma}' khỏi DienThoai.xml?", "Xác nhận xóa",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                taoXml.Xoa("DienThoai.xml", $"DienThoai[MaDT='{ma}']");
+                TaiDanhSach();
+            }
+        }
+
+        private void BtnXsd_Click(object sender, EventArgs e)
+        {
+            bool ok = taoXml.KiemTraHopLeXSD("DienThoai.xml", "DienThoai.xsd", out string msg);
+            MessageBox.Show(msg, "Kiểm tra lược đồ XSD", MessageBoxButtons.OK,
+                ok ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+        }
+
+        private void ThucHienTimKiem()
+        {
+            string kw = txtTimKiem.Text.Trim().Replace("'", "");
+            string hang = cboLocHang.SelectedIndex > 0 ? cboLocHang.Text : "";
+
+            string cond = "true()";
+            if (!string.IsNullOrEmpty(kw))
+            {
+                string kwLower = kw.ToLowerInvariant();
+                cond += $" and (contains(translate(MaDT,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'{kwLower}')" +
+                        $" or contains(translate(TenDT,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'{kwLower}'))";
+            }
+            if (!string.IsNullOrEmpty(hang))
+            {
+                cond += $" and HangSX='{hang}'";
+            }
+
+            DataTable dt = taoXml.TimKiemXPath("DienThoai.xml", $"/NewDataSet/DienThoai[{cond}]");
+            GanDuLieuGrid(dt);
+        }
+    }
+}

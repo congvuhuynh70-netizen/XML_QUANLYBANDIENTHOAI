@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <NhanVien>
+    <MaNV>NV001</MaNV>
+    <HoTen>Phạm Hữu Nguyên</HoTen>
+    <NgaySinh>2005-03-15</NgaySinh>
+    <GioiTinh>Nam</GioiTinh>
+    <DiaChi>48 Cao Thắng, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0905123456</SDT>
+    <ChucVu>Quản lý cửa hàng</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV002</MaNV>
+    <HoTen>Huỳnh Công Vũ</HoTen>
+    <NgaySinh>2006-07-22</NgaySinh>
+    <GioiTinh>Nam</GioiTinh>
+    <DiaChi>120 Nguyễn Lương Bằng, Liên Chiểu, Đà Nẵng</DiaChi>
+    <SDT>0914234567</SDT>
+    <ChucVu>Quản lý kỹ thuật</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV003</MaNV>
+    <HoTen>Nguyễn Thị Minh Anh</HoTen>
+    <NgaySinh>2003-11-08</NgaySinh>
+    <GioiTinh>Nữ</GioiTinh>
+    <DiaChi>56 Lê Duẩn, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0935345678</SDT>
+    <ChucVu>Nhân viên bán hàng</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV004</MaNV>
+    <HoTen>Trần Quốc Bảo</HoTen>
+    <NgaySinh>2002-05-19</NgaySinh>
+    <GioiTinh>Nam</GioiTinh>
+    <DiaChi>215 Điện Biên Phủ, Thanh Khê, Đà Nẵng</DiaChi>
+    <SDT>0988456789</SDT>
+    <ChucVu>Nhân viên bán hàng</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV005</MaNV>
+    <HoTen>Lê Hoàng Thảo Vy</HoTen>
+    <NgaySinh>2004-09-30</NgaySinh>
+    <GioiTinh>Nữ</GioiTinh>
+    <DiaChi>88 Ngũ Hành Sơn, Đà Nẵng</DiaChi>
+    <SDT>0977567890</SDT>
+    <ChucVu>Nhân viên thu ngân</ChucVu>
+  </NhanVien>
+</NewDataSet>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <KhachHang>
+    <MaKH>KH001</MaKH>
+    <TenKH>Nguyễn Văn Hùng</TenKH>
+    <DiaChi>32 Hàm Nghi, Thanh Khê, Đà Nẵng</DiaChi>
+    <SDT>0905888111</SDT>
+    <Email>hungnv.dn@gmail.com</Email>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH002</MaKH>
+    <TenKH>Trần Thị Thu Hà</TenKH>
+    <DiaChi>104 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0913777222</SDT>
+    <Email>thuha.tran@gmail.com</Email>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH003</MaKH>
+    <TenKH>Lê Minh Tuấn</TenKH>
+    <DiaChi>19 Hoàng Diệu, Hải Châu, Đà Nẵng</DiaChi>
+    <SDT>0935666333</SDT>
+    <Email>minhtuan.le@gmail.com</Email>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH004</MaKH>
+    <TenKH>Phạm Thị Ngọc Mai</TenKH>
+    <DiaChi>75 Phan Châu Trinh, Đà Nẵng</DiaChi>
+    <SDT>0982555444</SDT>
+    <Email>ngocmai.pham@gmail.com</Email>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH005</MaKH>
+    <TenKH>Đặng Quốc Khánh</TenKH>
+    <DiaChi>210 Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</DiaChi>
+    <SDT>0979444555</SDT>
+    <Email>quockhanh.dang@gmail.com</Email>
+  </KhachHang>
+  <KhachHang>
+    <MaKH>KH006</MaKH>
+    <TenKH>Võ Hoàng Long</TenKH>
+    <DiaChi>42 Ngô Quyền, Sơn Trà, Đà Nẵng</DiaChi>
+    <SDT>0905333666</SDT>
+    <Email>hoanglong.vo@gmail.com</Email>
+  </KhachHang>
+</NewDataSet>

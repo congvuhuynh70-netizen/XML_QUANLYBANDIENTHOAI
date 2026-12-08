@@ -1,0 +1,6 @@
+# Build intermediate artifacts (keep Data and deliverables tracked)
+SourceCode/QLBanDienThoai/obj/
+SourceCode/QLBanDienThoai/bin/Debug/
+.vs/
+*.user
+*.suo

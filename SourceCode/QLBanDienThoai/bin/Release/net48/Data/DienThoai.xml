@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <DienThoai>
+    <MaDT>DT001</MaDT>
+    <TenDT>iPhone 16 Pro Max</TenDT>
+    <HangSX>Apple</HangSX>
+    <RAM>8GB</RAM>
+    <BoNho>256GB</BoNho>
+    <MauSac>Titan Tự Nhiên</MauSac>
+    <SoLuong>25</SoLuong>
+    <DonGia>34990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT002</MaDT>
+    <TenDT>iPhone 16 Plus</TenDT>
+    <HangSX>Apple</HangSX>
+    <RAM>8GB</RAM>
+    <BoNho>128GB</BoNho>
+    <MauSac>Xanh Lưu Ly</MauSac>
+    <SoLuong>18</SoLuong>
+    <DonGia>25990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT003</MaDT>
+    <TenDT>Samsung Galaxy S24 Ultra</TenDT>
+    <HangSX>Samsung</HangSX>
+    <RAM>12GB</RAM>
+    <BoNho>256GB</BoNho>
+    <MauSac>Xám Titan</MauSac>
+    <SoLuong>20</SoLuong>
+    <DonGia>29990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT004</MaDT>
+    <TenDT>Samsung Galaxy Z Flip6</TenDT>
+    <HangSX>Samsung</HangSX>
+    <RAM>12GB</RAM>
+    <BoNho>256GB</BoNho>
+    <MauSac>Xanh Mint</MauSac>
+    <SoLuong>12</SoLuong>
+    <DonGia>26990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT005</MaDT>
+    <TenDT>Xiaomi 14T Pro 5G</TenDT>
+    <HangSX>Xiaomi</HangSX>
+    <RAM>12GB</RAM>
+    <BoNho>512GB</BoNho>
+    <MauSac>Đen Titan</MauSac>
+    <SoLuong>30</SoLuong>
+    <DonGia>16990000</DonGia>
+    <BaoHanh>18 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT006</MaDT>
+    <TenDT>OPPO Find X8 5G</TenDT>
+    <HangSX>OPPO</HangSX>
+    <RAM>16GB</RAM>
+    <BoNho>512GB</BoNho>
+    <MauSac>Xám Tinh Tú</MauSac>
+    <SoLuong>15</SoLuong>
+    <DonGia>22990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT007</MaDT>
+    <TenDT>Vivo V40 5G</TenDT>
+    <HangSX>Vivo</HangSX>
+    <RAM>12GB</RAM>
+    <BoNho>256GB</BoNho>
+    <MauSac>Bạc Cầu Vồng</MauSac>
+    <SoLuong>22</SoLuong>
+    <DonGia>12990000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT008</MaDT>
+    <TenDT>iPhone 15</TenDT>
+    <HangSX>Apple</HangSX>
+    <RAM>6GB</RAM>
+    <BoNho>128GB</BoNho>
+    <MauSac>Hồng Nhạt</MauSac>
+    <SoLuong>28</SoLuong>
+    <DonGia>19490000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT009</MaDT>
+    <TenDT>Samsung Galaxy A55 5G</TenDT>
+    <HangSX>Samsung</HangSX>
+    <RAM>8GB</RAM>
+    <BoNho>128GB</BoNho>
+    <MauSac>Tím Lilac</MauSac>
+    <SoLuong>35</SoLuong>
+    <DonGia>9690000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+  <DienThoai>
+    <MaDT>DT010</MaDT>
+    <TenDT>Realme 13 Pro+ 5G</TenDT>
+    <HangSX>Realme</HangSX>
+    <RAM>12GB</RAM>
+    <BoNho>256GB</BoNho>
+    <MauSac>Vàng Monet</MauSac>
+    <SoLuong>16</SoLuong>
+    <DonGia>11490000</DonGia>
+    <BaoHanh>12 tháng</BaoHanh>
+  </DienThoai>
+</NewDataSet>

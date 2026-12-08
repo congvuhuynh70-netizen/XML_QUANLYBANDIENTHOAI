@@ -1,0 +1,16 @@
+THÔNG TIN NỘP BÀI TẬP LỚN MÔN CÔNG NGHỆ XML
+====================================================================
+ĐỀ TÀI: Ứng dụng XML trong Quản Lý Bán Điện Thoại Di Động
+
+SINH VIÊN THỰC HIỆN:
+1. Phạm Hữu Nguyên - 23115053122327 (TK)
+2. Huỳnh Công Vũ   - 2415053122151
+
+--------------------------------------------------------------------
+1. LINK TRỌN BỘ BÀI NỘP (source_code.rar, file csdl, video demo, báo cáo word):
+https://github.com/congvuhuynh70-netizen/XML_QUANLYBANDIENTHOAI/releases/tag/v1.0
+(Xem trực tiếp thư mục 4 file trên Web: https://github.com/congvuhuynh70-netizen/XML_QUANLYBANDIENTHOAI/tree/main/BaiNop_TronBo)
+
+2. LINK GITHUB:
+https://github.com/congvuhuynh70-netizen/XML_QUANLYBANDIENTHOAI.git
+====================================================================

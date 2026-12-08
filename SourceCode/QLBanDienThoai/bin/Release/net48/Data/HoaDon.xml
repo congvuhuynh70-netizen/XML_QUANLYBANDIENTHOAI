@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <HoaDon>
+    <MaHD>HD001</MaHD>
+    <MaNV>NV001</MaNV>
+    <MaKH>KH001</MaKH>
+    <NgayLap>2026-11-25</NgayLap>
+    <TongTien>51980000</TongTien>
+    <GhiChu>Thanh toán chuyển khoản Vietcombank</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD002</MaHD>
+    <MaNV>NV003</MaNV>
+    <MaKH>KH002</MaKH>
+    <NgayLap>2026-11-28</NgayLap>
+    <TongTien>29990000</TongTien>
+    <GhiChu>Thanh toán tiền mặt tại quầy</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD003</MaHD>
+    <MaNV>NV002</MaNV>
+    <MaKH>KH003</MaKH>
+    <NgayLap>2026-12-02</NgayLap>
+    <TongTien>42480000</TongTien>
+    <GhiChu>Trả thẳng + tặng ốp lưng chính hãng</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD004</MaHD>
+    <MaNV>NV004</MaNV>
+    <MaKH>KH004</MaKH>
+    <NgayLap>2026-12-05</NgayLap>
+    <TongTien>25990000</TongTien>
+    <GhiChu>Thanh toán quẹt thẻ VISA</GhiChu>
+  </HoaDon>
+  <HoaDon>
+    <MaHD>HD005</MaHD>
+    <MaNV>NV001</MaNV>
+    <MaKH>KH005</MaKH>
+    <NgayLap>2026-12-08</NgayLap>
+    <TongTien>44680000</TongTien>
+    <GhiChu>Khách hàng thân thiết giảm phí phụ kiện</GhiChu>
+  </HoaDon>
+</NewDataSet>
