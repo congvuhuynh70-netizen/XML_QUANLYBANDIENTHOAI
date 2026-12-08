@@ -1,0 +1,31 @@
+====================================================================
+THÔNG TIN ĐĂNG NHẬP PHẦN MỀM & LINK GITHUB
+ĐỀ TÀI: Ứng dụng XML trong Quản Lý Bán Điện Thoại Di Động
+====================================================================
+
+SINH VIÊN THỰC HIỆN:
+1. Phạm Hữu Nguyên - MSSV: 23115053122327 (TK)
+2. Huỳnh Công Vũ   - MSSV: 2415053122151
+
+--------------------------------------------------------------------
+1. TÀI KHOẢN ĐĂNG NHẬP PHẦN MỀM (Lưu trong Data/TaiKhoan.xml):
+
+* Tài khoản cấp Quản lý (Toàn quyền hệ thống):
+  - Username: admin      | Password: 123456
+  - Username: nguyenph   | Password: 123456
+  - Username: vuhc       | Password: 123456
+
+* Tài khoản cấp Nhân viên bán hàng:
+  - Username: minhanh    | Password: 123456
+  - Username: quocbao    | Password: 123456
+
+--------------------------------------------------------------------
+2. HƯỚNG DẪN CHẠY NHANH:
+- Cách 1 (Chạy ngay): Giải nén SourceCode.zip -> Mở SourceCode\QLBanDienThoai\bin\Release\net48\QLBanDienThoai.exe
+- Cách 2 (Visual Studio): Mở SourceCode\QLBanDienThoai.sln bằng Visual Studio -> Nhấn Start (F5).
+- Kết nối SQL Server (Tùy chọn): Chạy kịch bản DataQuanLyBanDienThoai_SQLServer.sql trên SQL Server / LocalDB.
+
+--------------------------------------------------------------------
+3. LINK GITHUB MÃ NGUỒN:
+https://github.com/congvuhuynh70-netizen/XML_QUANLYBANDIENTHOAI.git
+====================================================================
