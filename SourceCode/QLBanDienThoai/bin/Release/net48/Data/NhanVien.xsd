@@ -12,6 +12,7 @@
               <xs:element name="GioiTinh" type="xs:string" minOccurs="1" />
               <xs:element name="DiaChi" type="xs:string" minOccurs="1" />
               <xs:element name="SDT" type="xs:string" minOccurs="1" />
+              <xs:element name="Email" type="xs:string" minOccurs="1" />
               <xs:element name="ChucVu" type="xs:string" minOccurs="1" />
             </xs:sequence>
           </xs:complexType>

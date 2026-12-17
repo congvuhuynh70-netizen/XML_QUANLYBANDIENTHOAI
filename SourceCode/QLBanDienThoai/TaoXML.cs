@@ -81,15 +81,19 @@ namespace QLBanDienThoai
             }
         }
 
-        // Đồng bộ toàn bộ 6 bảng từ SQL Server sang file XML
+        // Đồng bộ toàn bộ 10 bảng từ SQL Server sang file XML
         public void DongBoSQLSangXML()
         {
             taoXML("SELECT * FROM NhanVien", "NhanVien", "NhanVien.xml");
             taoXML("SELECT * FROM TaiKhoan", "TaiKhoan", "TaiKhoan.xml");
+            taoXML("SELECT * FROM NhaCungCap", "NhaCungCap", "NhaCungCap.xml");
             taoXML("SELECT * FROM KhachHang", "KhachHang", "KhachHang.xml");
             taoXML("SELECT * FROM DienThoai", "DienThoai", "DienThoai.xml");
+            taoXML("SELECT * FROM PhieuNhap", "PhieuNhap", "PhieuNhap.xml");
+            taoXML("SELECT * FROM ChiTietPhieuNhap", "ChiTietPhieuNhap", "ChiTietPhieuNhap.xml");
             taoXML("SELECT * FROM HoaDon", "HoaDon", "HoaDon.xml");
             taoXML("SELECT * FROM ChiTietHoaDon", "ChiTietHoaDon", "ChiTietHoaDon.xml");
+            taoXML("SELECT * FROM ChamCong", "ChamCong", "ChamCong.xml");
         }
 
         // 2. Đọc dữ liệu từ file XML lên DataTable để hiển thị trên DataGridView
@@ -376,7 +380,11 @@ namespace QLBanDienThoai
                 {
                     try
                     {
-                        string[] deleteOrder = { "ChiTietHoaDon", "HoaDon", "TaiKhoan", "DienThoai", "KhachHang", "NhanVien" };
+                        string[] deleteOrder =
+                        {
+                            "ChamCong", "ChiTietHoaDon", "HoaDon", "ChiTietPhieuNhap", "PhieuNhap",
+                            "DienThoai", "KhachHang", "NhaCungCap", "TaiKhoan", "NhanVien"
+                        };
                         foreach (string tbl in deleteOrder)
                         {
                             using (SqlCommand delCmd = new SqlCommand("DELETE FROM " + tbl, con, tran))
@@ -387,10 +395,14 @@ namespace QLBanDienThoai
 
                         CapNhapTungBang("NhanVien", "NhanVien.xml", con, tran);
                         CapNhapTungBang("TaiKhoan", "TaiKhoan.xml", con, tran);
+                        CapNhapTungBang("NhaCungCap", "NhaCungCap.xml", con, tran);
                         CapNhapTungBang("KhachHang", "KhachHang.xml", con, tran);
                         CapNhapTungBang("DienThoai", "DienThoai.xml", con, tran);
+                        CapNhapTungBang("PhieuNhap", "PhieuNhap.xml", con, tran);
+                        CapNhapTungBang("ChiTietPhieuNhap", "ChiTietPhieuNhap.xml", con, tran);
                         CapNhapTungBang("HoaDon", "HoaDon.xml", con, tran);
                         CapNhapTungBang("ChiTietHoaDon", "ChiTietHoaDon.xml", con, tran);
+                        CapNhapTungBang("ChamCong", "ChamCong.xml", con, tran);
 
                         tran.Commit();
                     }

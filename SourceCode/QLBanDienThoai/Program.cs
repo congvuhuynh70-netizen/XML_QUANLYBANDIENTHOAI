@@ -46,7 +46,7 @@ namespace QLBanDienThoai
         private static void CaptureFormPng(Form form, string filePath)
         {
             form.Refresh();
-            PumpUi(120);
+            PumpUi(140);
             using (Bitmap bmp = new Bitmap(form.Width, form.Height))
             {
                 form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
@@ -72,44 +72,60 @@ namespace QLBanDienThoai
             using (frmMain main = new frmMain())
             {
                 main.StartPosition = FormStartPosition.Manual;
-                main.Location = new Point(30, 30);
+                main.Location = new Point(20, 20);
                 main.Show();
                 PumpUi(350);
                 CaptureFormPng(main, Path.Combine(outDir, "02_frmMain_Dashboard.png"));
 
                 main.MoFormCon(new frmDienThoai());
-                PumpUi(350);
+                PumpUi(400);
                 CaptureFormPng(main, Path.Combine(outDir, "03_frmDienThoai.png"));
 
-                main.MoFormCon(new frmHoaDon());
+                main.MoFormCon(new frmNhaCungCap());
                 PumpUi(350);
-                CaptureFormPng(main, Path.Combine(outDir, "04_frmHoaDon.png"));
+                CaptureFormPng(main, Path.Combine(outDir, "04_frmNhaCungCap.png"));
+
+                main.MoFormCon(new frmPhieuNhap());
+                PumpUi(400);
+                CaptureFormPng(main, Path.Combine(outDir, "05_frmPhieuNhap.png"));
+
+                main.MoFormCon(new frmHoaDon());
+                PumpUi(400);
+                CaptureFormPng(main, Path.Combine(outDir, "06_frmHoaDon.png"));
 
                 main.MoFormCon(new frmKhachHang());
                 PumpUi(350);
-                CaptureFormPng(main, Path.Combine(outDir, "05_frmKhachHang.png"));
+                CaptureFormPng(main, Path.Combine(outDir, "07_frmKhachHang.png"));
 
                 main.MoFormCon(new frmNhanVien());
                 PumpUi(350);
-                CaptureFormPng(main, Path.Combine(outDir, "06_frmNhanVien.png"));
+                CaptureFormPng(main, Path.Combine(outDir, "08_frmNhanVien.png"));
 
                 main.MoFormCon(new frmTaiKhoan());
                 PumpUi(350);
-                CaptureFormPng(main, Path.Combine(outDir, "07_frmTaiKhoan.png"));
+                CaptureFormPng(main, Path.Combine(outDir, "09_frmTaiKhoan.png"));
+
+                main.MoFormCon(new frmChamCongDoiMK());
+                PumpUi(350);
+                CaptureFormPng(main, Path.Combine(outDir, "10_frmChamCongDoiMK.png"));
 
                 frmTimKiemXSLT xsltForm = new frmTimKiemXSLT();
                 main.MoFormCon(xsltForm);
                 xsltForm.ChonBaoCao(1, "");
-                PumpUi(900);
-                CaptureFormPng(main, Path.Combine(outDir, "09_frmTimKiemXSLT_HoaDon.png"));
+                PumpUi(950);
+                CaptureFormPng(main, Path.Combine(outDir, "12_frmTimKiemXSLT_HoaDon.png"));
+
+                xsltForm.ChonBaoCao(4, "");
+                PumpUi(950);
+                CaptureFormPng(main, Path.Combine(outDir, "13_frmTimKiemXSLT_PhieuNhap.png"));
 
                 xsltForm.ChonBaoCao(0, "");
-                PumpUi(900);
-                CaptureFormPng(main, Path.Combine(outDir, "08_frmTimKiemXSLT_DienThoai.png"));
+                PumpUi(950);
+                CaptureFormPng(main, Path.Combine(outDir, "11_frmTimKiemXSLT_DienThoai.png"));
 
                 main.MoFormCon(new frmDongBoCSDL());
                 PumpUi(400);
-                CaptureFormPng(main, Path.Combine(outDir, "10_frmDongBoCSDL_XSD.png"));
+                CaptureFormPng(main, Path.Combine(outDir, "14_frmDongBoCSDL_XSD.png"));
 
                 main.Close();
             }

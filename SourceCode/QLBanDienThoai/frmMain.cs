@@ -22,12 +22,11 @@ namespace QLBanDienThoai
         private void InitializeComponent()
         {
             Text = "Phần Mềm Quản Lý Bán Điện Thoại Di Động Ứng Dụng XML - UTE Mobile";
-            Size = new Size(1260, 760);
+            Size = new Size(1280, 780);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = UITheme.PageBg;
             Font = UITheme.RegularFont;
 
-            // MenuStrip
             MenuStrip menu = new MenuStrip
             {
                 BackColor = Color.White,
@@ -35,28 +34,35 @@ namespace QLBanDienThoai
             };
             ToolStripMenuItem mnuHeThong = new ToolStripMenuItem("Hệ thống");
             mnuHeThong.DropDownItems.Add("Trang chủ tổng quan", null, (s, e) => HienThiTrangChu());
-            mnuHeThong.DropDownItems.Add("Đồng bộ SQL <-> XML & Kiểm tra XSD", null, (s, e) => MoFormCon(new frmDongBoCSDL()));
+            mnuHeThong.DropDownItems.Add("Chấm công đi làm & Đổi mật khẩu", null, (s, e) => MoFormCon(new frmChamCongDoiMK()));
+            mnuHeThong.DropDownItems.Add("Đồng bộ SQL <-> XML & Kiểm tra 10 XSD", null, (s, e) => MoFormCon(new frmDongBoCSDL()));
             mnuHeThong.DropDownItems.Add(new ToolStripSeparator());
             mnuHeThong.DropDownItems.Add("Đăng xuất", null, (s, e) => DangXuat());
             mnuHeThong.DropDownItems.Add("Thoát chương trình", null, (s, e) => Application.Exit());
 
-            ToolStripMenuItem mnuQuanLy = new ToolStripMenuItem("Quản lý danh mục");
-            mnuQuanLy.DropDownItems.Add("Quản lý Điện thoại di động", null, (s, e) => MoFormCon(new frmDienThoai()));
-            mnuQuanLy.DropDownItems.Add("Quản lý Hóa đơn & Chi tiết bán hàng", null, (s, e) => MoFormCon(new frmHoaDon()));
+            ToolStripMenuItem mnuQuanLy = new ToolStripMenuItem("Quản lý kinh doanh && kho");
+            mnuQuanLy.DropDownItems.Add("Quản lý Sản phẩm Điện thoại", null, (s, e) => MoFormCon(new frmDienThoai()));
+            mnuQuanLy.DropDownItems.Add("Quản lý Nhà cung cấp", null, (s, e) => MoFormCon(new frmNhaCungCap()));
+            mnuQuanLy.DropDownItems.Add("Quản lý Phiếu nhập kho", null, (s, e) => MoFormCon(new frmPhieuNhap()));
+            mnuQuanLy.DropDownItems.Add("Quản lý Hóa đơn & Bán hàng", null, (s, e) => MoFormCon(new frmHoaDon()));
             mnuQuanLy.DropDownItems.Add("Quản lý Khách hàng", null, (s, e) => MoFormCon(new frmKhachHang()));
-            mnuQuanLy.DropDownItems.Add("Quản lý Nhân viên", null, (s, e) => MoFormCon(new frmNhanVien()));
-            mnuQuanLy.DropDownItems.Add("Quản lý Tài khoản", null, (s, e) => MoTaiKhoan());
 
-            ToolStripMenuItem mnuBaoCao = new ToolStripMenuItem("Báo cáo XSLT");
-            mnuBaoCao.DropDownItems.Add("Tìm kiếm & Xuất báo cáo Web (XSLT)", null, (s, e) => MoFormCon(new frmTimKiemXSLT()));
+            ToolStripMenuItem mnuNhanSu = new ToolStripMenuItem("Quản lý nhân sự");
+            mnuNhanSu.DropDownItems.Add("Quản lý Nhân viên", null, (s, e) => MoFormCon(new frmNhanVien()));
+            mnuNhanSu.DropDownItems.Add("Quản lý Tài khoản & Phân quyền", null, (s, e) => MoTaiKhoan());
+            mnuNhanSu.DropDownItems.Add("Chấm công nhân viên", null, (s, e) => MoFormCon(new frmChamCongDoiMK()));
+
+            ToolStripMenuItem mnuBaoCao = new ToolStripMenuItem("Báo cáo Web XSLT");
+            mnuBaoCao.DropDownItems.Add("Trung tâm Tìm kiếm & Xuất báo cáo Web (10 XSLT)", null, (s, e) => MoFormCon(new frmTimKiemXSLT()));
             mnuBaoCao.DropDownItems.Add("Xuất nhanh DS Điện thoại ra trình duyệt", null, (s, e) => taoXml.TimKiemXSLT("", "DienThoai", "XSLTDienThoai", true));
             mnuBaoCao.DropDownItems.Add("Xuất nhanh DS Hóa đơn ra trình duyệt", null, (s, e) => taoXml.TimKiemXSLT("", "HoaDon", "XSLTHoaDon", true));
+            mnuBaoCao.DropDownItems.Add("Xuất nhanh DS Phiếu nhập ra trình duyệt", null, (s, e) => taoXml.TimKiemXSLT("", "PhieuNhap", "XSLTPhieuNhap", true));
 
             ToolStripMenuItem mnuGioiThieu = new ToolStripMenuItem("Thông tin đề tài");
             mnuGioiThieu.Click += (s, e) =>
             {
                 MessageBox.Show(
-                    "ĐỒ ÁN MÔN HỌC: CÔNG NGHỆ XML\n" +
+                    "ĐỒ ÁN CUỐI KỲ HỌC PHẦN: CÔNG NGHỆ XML\n" +
                     "Đề tài: Ứng dụng XML trong Quản Lý Bán Điện Thoại Di Động\n\n" +
                     "Sinh viên thực hiện:\n" +
                     "1. Phạm Hữu Nguyên - MSSV: 23115053122327 (TK)\n" +
@@ -65,79 +71,83 @@ namespace QLBanDienThoai
                     "Thông tin nhóm thực hiện", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
-            menu.Items.AddRange(new ToolStripItem[] { mnuHeThong, mnuQuanLy, mnuBaoCao, mnuGioiThieu });
+            menu.Items.AddRange(new ToolStripItem[] { mnuHeThong, mnuQuanLy, mnuNhanSu, mnuBaoCao, mnuGioiThieu });
 
-            // Top Topbar
             Panel topBar = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 64,
+                Height = 62,
                 BackColor = UITheme.PrimaryDark
             };
 
             PictureBox logo = new PictureBox
             {
-                Image = UITheme.DrawPhoneLogo(46),
-                Size = new Size(46, 46),
+                Image = UITheme.DrawPhoneLogo(44),
+                Size = new Size(44, 44),
                 Location = new Point(16, 9),
                 SizeMode = PictureBoxSizeMode.StretchImage
             };
 
             Label lblAppTitle = new Label
             {
-                Text = "UTE MOBILE - QUẢN LÝ BÁN ĐIỆN THOẠI DI ĐỘNG ỨNG DỤNG XML",
-                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                Text = "UTE MOBILE - HỆ THỐNG QUẢN LÝ BÁN ĐIỆN THOẠI DI ĐỘNG ỨNG DỤNG XML",
+                UseMnemonic = false,
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(74, 10)
+                Location = new Point(72, 9)
             };
 
             Label lblTeam = new Label
             {
-                Text = "Nhóm thực hiện: Phạm Hữu Nguyên (23115053122327)  |  Huỳnh Công Vũ (2415053122151)",
+                Text = "Sinh viên thực hiện: Phạm Hữu Nguyên - 23115053122327 (TK)   |   Huỳnh Công Vũ - 2415053122151",
+                UseMnemonic = false,
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(191, 219, 254),
                 AutoSize = true,
-                Location = new Point(76, 37)
+                Location = new Point(74, 36)
             };
 
             lblUserStatus = new Label
             {
                 Text = $"Xin chào: {PhienDangNhap.HoTen} ({PhienDangNhap.Quyen})",
+                UseMnemonic = false,
                 Font = UITheme.BoldFont,
                 ForeColor = Color.FromArgb(254, 240, 138),
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(925, 22)
+                Location = new Point(940, 21)
             };
 
             topBar.Controls.AddRange(new Control[] { logo, lblAppTitle, lblTeam, lblUserStatus });
 
-            // Left Sidebar
             pnlSidebar = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 216,
+                Width = 220,
                 BackColor = UITheme.HeaderDark,
-                Padding = new Padding(10, 14, 10, 14)
+                Padding = new Padding(10, 10, 10, 10)
             };
 
-            int y = 14;
-            AddNavButton("Trang Chủ Tổng Quan", y, () => HienThiTrangChu()); y += 48;
-            AddNavButton("Quản Lý Điện Thoại", y, () => MoFormCon(new frmDienThoai())); y += 48;
-            AddNavButton("Hóa Đơn & Bán Hàng", y, () => MoFormCon(new frmHoaDon())); y += 48;
-            AddNavButton("Quản Lý Khách Hàng", y, () => MoFormCon(new frmKhachHang())); y += 48;
-            AddNavButton("Quản Lý Nhân Viên", y, () => MoFormCon(new frmNhanVien())); y += 48;
-            AddNavButton("Quản Lý Tài Khoản", y, () => MoTaiKhoan()); y += 48;
-            AddNavButton("Tìm Kiếm Web (XSLT)", y, () => MoFormCon(new frmTimKiemXSLT())); y += 48;
-            AddNavButton("Đồng Bộ SQL & XSD", y, () => MoFormCon(new frmDongBoCSDL())); y += 58;
+            int y = 10;
+            int stepY = 42;
+            AddNavButton("Trang Chủ Tổng Quan", y, () => HienThiTrangChu()); y += stepY;
+            AddNavButton("Sản Phẩm Điện Thoại", y, () => MoFormCon(new frmDienThoai())); y += stepY;
+            AddNavButton("Quản Lý Nhà Cung Cấp", y, () => MoFormCon(new frmNhaCungCap())); y += stepY;
+            AddNavButton("Phiếu Nhập Kho ĐT", y, () => MoFormCon(new frmPhieuNhap())); y += stepY;
+            AddNavButton("Hóa Đơn & Bán Hàng", y, () => MoFormCon(new frmHoaDon())); y += stepY;
+            AddNavButton("Quản Lý Khách Hàng", y, () => MoFormCon(new frmKhachHang())); y += stepY;
+            AddNavButton("Quản Lý Nhân Viên", y, () => MoFormCon(new frmNhanVien())); y += stepY;
+            AddNavButton("Tài Khoản & Quyền", y, () => MoTaiKhoan()); y += stepY;
+            AddNavButton("Chấm Công & Đổi MK", y, () => MoFormCon(new frmChamCongDoiMK())); y += stepY;
+            AddNavButton("Báo Cáo Web (XSLT)", y, () => MoFormCon(new frmTimKiemXSLT())); y += stepY;
+            AddNavButton("Đồng Bộ SQL & XSD", y, () => MoFormCon(new frmDongBoCSDL())); y += stepY + 8;
 
-            Button btnLogout = UITheme.CreateButton("Đăng Xuất", UITheme.DangerRed, 196, 38);
+            Button btnLogout = UITheme.CreateButton("Đăng Xuất", UITheme.DangerRed, 200, 36);
             btnLogout.Location = new Point(10, y);
             btnLogout.Click += (s, e) => DangXuat();
             pnlSidebar.Controls.Add(btnLogout);
 
-            // Content Area
             pnlContent = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -159,7 +169,7 @@ namespace QLBanDienThoai
                 UseMnemonic = false,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Location = new Point(10, top),
-                Size = new Size(196, 40),
+                Size = new Size(200, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(41, 74, 117),
                 ForeColor = Color.White,
@@ -211,9 +221,9 @@ namespace QLBanDienThoai
 
             DataTable dtDT = taoXml.loadDataGridView("DienThoai.xml");
             DataTable dtHD = taoXml.loadDataGridView("HoaDon.xml");
-            DataTable dtKH = taoXml.loadDataGridView("KhachHang.xml");
+            DataTable dtPN = taoXml.loadDataGridView("PhieuNhap.xml");
+            DataTable dtNCC = taoXml.loadDataGridView("NhaCungCap.xml");
 
-            int soMauMay = dtDT.Rows.Count;
             int tongTonKho = 0;
             foreach (DataRow r in dtDT.Rows)
             {
@@ -226,9 +236,15 @@ namespace QLBanDienThoai
                 if (long.TryParse(r["TongTien"]?.ToString(), out long tt)) tongDoanhThu += tt;
             }
 
+            long tongVonNhap = 0;
+            foreach (DataRow r in dtPN.Rows)
+            {
+                if (long.TryParse(r["TongTien"]?.ToString(), out long tn)) tongVonNhap += tn;
+            }
+
             Panel header = UITheme.CreateHeaderBanner(
                 "BẢNG ĐIỀU KHIỂN TRUNG TÂM - CỬA HÀNG ĐIỆN THOẠI DI ĐỘNG UTE MOBILE",
-                "Tổng hợp dữ liệu thời gian thực từ các tệp XML: DienThoai.xml, HoaDon.xml, ChiTietHoaDon.xml, KhachHang.xml");
+                "Tổng hợp dữ liệu thời gian thực từ 10 tệp XML: DienThoai, NhaCungCap, PhieuNhap, HoaDon, KhachHang, NhanVien, ChamCong...");
 
             Panel cardsRow = new Panel
             {
@@ -237,10 +253,10 @@ namespace QLBanDienThoai
                 Padding = new Padding(16, 14, 16, 10)
             };
 
-            cardsRow.Controls.Add(CreateKpiCard("DOANH THU HÓA ĐƠN", $"{tongDoanhThu:N0} đ", $"{dtHD.Rows.Count} hóa đơn đã thanh toán", UITheme.SuccessGreen, 760));
-            cardsRow.Controls.Add(CreateKpiCard("KHÁCH HÀNG THÂN THIẾT", $"{dtKH.Rows.Count} khách hàng", "Lưu trữ chuẩn KhachHang.xml", UITheme.PurpleXslt, 512));
-            cardsRow.Controls.Add(CreateKpiCard("TỔNG MÁY TỒN KHO", $"{tongTonKho} máy", "Sẵn sàng xuất bán tại quầy", UITheme.EditBlue, 264));
-            cardsRow.Controls.Add(CreateKpiCard("DANH MỤC ĐIỆN THOẠI", $"{soMauMay} dòng máy", "Apple, Samsung, Xiaomi, OPPO...", UITheme.PrimaryDark, 16));
+            cardsRow.Controls.Add(CreateKpiCard("DOANH THU BÁN HÀNG", $"{tongDoanhThu:N0} đ", $"{dtHD.Rows.Count} hóa đơn xuất bán", UITheme.SuccessGreen, 766));
+            cardsRow.Controls.Add(CreateKpiCard("TỔNG GIÁ TRỊ NHẬP KHO", $"{tongVonNhap:N0} đ", $"{dtPN.Rows.Count} phiếu nhập / {dtNCC.Rows.Count} nhà CC", UITheme.PurpleXslt, 516));
+            cardsRow.Controls.Add(CreateKpiCard("TỔNG MÁY TỒN KHO", $"{tongTonKho} máy", "Sẵn sàng xuất bán tại quầy", UITheme.EditBlue, 266));
+            cardsRow.Controls.Add(CreateKpiCard("DANH MỤC ĐIỆN THOẠI", $"{dtDT.Rows.Count} dòng máy", "Apple, Samsung, Xiaomi, OPPO...", UITheme.PrimaryDark, 16));
 
             Panel tablesContainer = new Panel
             {
@@ -250,7 +266,7 @@ namespace QLBanDienThoai
 
             GroupBox grpTopPhones = new GroupBox
             {
-                Text = " Danh mục Điện thoại di động nổi bật trong kho (DienThoai.xml) ",
+                Text = " Danh mục Sản phẩm Điện thoại di động & Cấu hình chi tiết trong kho (DienThoai.xml) ",
                 Font = UITheme.BoldFont,
                 ForeColor = UITheme.PrimaryDark,
                 BackColor = Color.White,
@@ -276,8 +292,9 @@ namespace QLBanDienThoai
             if (dgvPreview.Columns["TenDT"] != null)
             {
                 dgvPreview.Columns["TenDT"].HeaderText = "Tên điện thoại";
-                dgvPreview.Columns["TenDT"].FillWeight = 160;
+                dgvPreview.Columns["TenDT"].FillWeight = 155;
             }
+            if (dgvPreview.Columns["HinhAnh"] != null) dgvPreview.Columns["HinhAnh"].Visible = false;
         }
 
         private Panel CreateKpiCard(string title, string value, string note, Color accent, int left)
@@ -286,39 +303,13 @@ namespace QLBanDienThoai
             {
                 BackColor = Color.White,
                 Location = new Point(left, 12),
-                Size = new Size(236, 96),
+                Size = new Size(238, 96),
                 BorderStyle = BorderStyle.FixedSingle
             };
-            Panel stripe = new Panel
-            {
-                Dock = DockStyle.Left,
-                Width = 6,
-                BackColor = accent
-            };
-            Label lTitle = new Label
-            {
-                Text = title,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = UITheme.TextMuted,
-                AutoSize = true,
-                Location = new Point(16, 10)
-            };
-            Label lVal = new Label
-            {
-                Text = value,
-                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
-                ForeColor = accent,
-                AutoSize = true,
-                Location = new Point(16, 33)
-            };
-            Label lNote = new Label
-            {
-                Text = note,
-                Font = new Font("Segoe UI", 8.5F),
-                ForeColor = UITheme.TextMuted,
-                AutoSize = true,
-                Location = new Point(16, 68)
-            };
+            Panel stripe = new Panel { Dock = DockStyle.Left, Width = 6, BackColor = accent };
+            Label lTitle = new Label { Text = title, UseMnemonic = false, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold), ForeColor = UITheme.TextMuted, AutoSize = true, Location = new Point(14, 10) };
+            Label lVal = new Label { Text = value, UseMnemonic = false, Font = new Font("Segoe UI", 12.5F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Location = new Point(14, 34) };
+            Label lNote = new Label { Text = note, UseMnemonic = false, Font = new Font("Segoe UI", 8.5F), ForeColor = UITheme.TextMuted, AutoSize = true, Location = new Point(14, 68) };
             card.Controls.AddRange(new Control[] { lTitle, lVal, lNote, stripe });
             return card;
         }

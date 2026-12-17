@@ -8,7 +8,7 @@ namespace QLBanDienThoai
     public class frmNhanVien : Form
     {
         private readonly TaoXML taoXml = new TaoXML();
-        private TextBox txtMaNV, txtHoTen, txtNgaySinh, txtDiaChi, txtSDT, txtTimKiem;
+        private TextBox txtMaNV, txtHoTen, txtNgaySinh, txtDiaChi, txtSDT, txtEmail, txtTimKiem;
         private ComboBox cboGioiTinh, cboChucVu;
         private DataGridView dgv;
 
@@ -27,7 +27,7 @@ namespace QLBanDienThoai
 
             Panel header = UITheme.CreateHeaderBanner(
                 "QUẢN LÝ NHÂN VIÊN CỬA HÀNG (NhanVien.xml)",
-                "Quản lý nhân sự cửa hàng điện thoại, tra cứu XPath, kiểm tra NhanVien.xsd và xuất báo cáo XSLT");
+                "Quản lý hồ sơ nhân sự cửa hàng điện thoại, tra cứu XPath, kiểm tra NhanVien.xsd và xuất báo cáo XSLT");
 
             GroupBox grp = new GroupBox
             {
@@ -36,30 +36,31 @@ namespace QLBanDienThoai
                 ForeColor = UITheme.PrimaryDark,
                 BackColor = Color.White,
                 Dock = DockStyle.Top,
-                Height = 150
+                Height = 152
             };
 
-            txtMaNV = AddField(grp, "Mã NV:", 18, 28, 64, 105);
-            txtHoTen = AddField(grp, "Họ và tên:", 202, 28, 78, 195);
-            txtNgaySinh = AddField(grp, "Ngày sinh:", 492, 28, 76, 118);
+            txtMaNV = AddField(grp, "Mã NV:", 18, 28, 60, 95);
+            txtHoTen = AddField(grp, "Họ và tên:", 190, 28, 76, 195);
+            txtNgaySinh = AddField(grp, "Ngày sinh:", 478, 28, 76, 112);
 
-            Label lblGT = new Label { Text = "Giới tính:", Font = UITheme.RegularFont, ForeColor = UITheme.TextPrimary, Location = new Point(680, 32), Size = new Size(68, 22) };
-            cboGioiTinh = new ComboBox { Font = UITheme.RegularFont, DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(750, 28), Size = new Size(105, 26) };
+            Label lblGT = new Label { Text = "Giới tính:", Font = UITheme.RegularFont, ForeColor = UITheme.TextPrimary, Location = new Point(682, 32), Size = new Size(64, 22) };
+            cboGioiTinh = new ComboBox { Font = UITheme.RegularFont, DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(748, 28), Size = new Size(92, 26) };
             cboGioiTinh.Items.AddRange(new object[] { "Nam", "Nữ" });
             cboGioiTinh.SelectedIndex = 0;
             grp.Controls.AddRange(new Control[] { lblGT, cboGioiTinh });
 
-            txtDiaChi = AddField(grp, "Địa chỉ:", 18, 66, 72, 348);
-            txtSDT = AddField(grp, "Số ĐT:", 458, 66, 80, 125);
+            txtDiaChi = AddField(grp, "Địa chỉ:", 18, 66, 60, 275);
+            txtSDT = AddField(grp, "Số ĐT:", 370, 66, 52, 112);
+            txtEmail = AddField(grp, "Email:", 548, 66, 48, 175);
 
-            Label lblCV = new Label { Text = "Chức vụ:", Font = UITheme.RegularFont, ForeColor = UITheme.TextPrimary, Location = new Point(680, 70), Size = new Size(68, 22) };
-            cboChucVu = new ComboBox { Font = UITheme.RegularFont, DropDownStyle = ComboBoxStyle.DropDown, Location = new Point(750, 66), Size = new Size(175, 26) };
+            Label lblCV = new Label { Text = "Chức vụ:", Font = UITheme.RegularFont, ForeColor = UITheme.TextPrimary, Location = new Point(782, 70), Size = new Size(62, 22) };
+            cboChucVu = new ComboBox { Font = UITheme.RegularFont, DropDownStyle = ComboBoxStyle.DropDown, Location = new Point(846, 66), Size = new Size(162, 26) };
             cboChucVu.Items.AddRange(new object[] { "Quản lý cửa hàng", "Quản lý kỹ thuật", "Nhân viên bán hàng", "Nhân viên thu ngân" });
             cboChucVu.SelectedIndex = 2;
             grp.Controls.AddRange(new Control[] { lblCV, cboChucVu });
 
             Button btnMoi = UITheme.CreateButton("Mã mới", UITheme.NeutralGray, 94, 32);
-            btnMoi.Location = new Point(18, 105);
+            btnMoi.Location = new Point(18, 106);
             btnMoi.Click += (s, e) =>
             {
                 txtMaNV.Text = taoXml.TaoMaTuDong("NV", "NhanVien.xml", "MaNV");
@@ -67,23 +68,24 @@ namespace QLBanDienThoai
                 txtNgaySinh.Text = "2004-01-01";
                 txtDiaChi.Clear();
                 txtSDT.Clear();
+                txtEmail.Clear();
                 txtHoTen.Focus();
             };
 
             Button btnThem = UITheme.CreateButton("Thêm", UITheme.SuccessGreen, 98, 32);
-            btnThem.Location = new Point(120, 105);
+            btnThem.Location = new Point(120, 106);
             btnThem.Click += BtnThem_Click;
 
             Button btnSua = UITheme.CreateButton("Sửa", UITheme.EditBlue, 98, 32);
-            btnSua.Location = new Point(226, 105);
+            btnSua.Location = new Point(226, 106);
             btnSua.Click += BtnSua_Click;
 
             Button btnXoa = UITheme.CreateButton("Xóa", UITheme.DangerRed, 98, 32);
-            btnXoa.Location = new Point(332, 105);
+            btnXoa.Location = new Point(332, 106);
             btnXoa.Click += BtnXoa_Click;
 
             Button btnXsd = UITheme.CreateButton("Kiểm tra XSD", UITheme.TealXsd, 126, 32);
-            btnXsd.Location = new Point(440, 105);
+            btnXsd.Location = new Point(440, 106);
             btnXsd.Click += (s, e) =>
             {
                 bool ok = taoXml.KiemTraHopLeXSD("NhanVien.xml", "NhanVien.xsd", out string msg);
@@ -91,7 +93,7 @@ namespace QLBanDienThoai
             };
 
             Button btnXslt = UITheme.CreateButton("Hiển thị Web (XSLT)", UITheme.PurpleXslt, 168, 32);
-            btnXslt.Location = new Point(574, 105);
+            btnXslt.Location = new Point(574, 106);
             btnXslt.Click += (s, e) => taoXml.TimKiemXSLT(txtTimKiem.Text.Trim(), "NhanVien", "XSLTNhanVien", true);
 
             grp.Controls.AddRange(new Control[] { btnMoi, btnThem, btnSua, btnXoa, btnXsd, btnXslt });
@@ -125,6 +127,8 @@ namespace QLBanDienThoai
                 cboGioiTinh.Text = dgv.CurrentRow.Cells["GioiTinh"].Value?.ToString();
                 txtDiaChi.Text = dgv.CurrentRow.Cells["DiaChi"].Value?.ToString();
                 txtSDT.Text = dgv.CurrentRow.Cells["SDT"].Value?.ToString();
+                if (dgv.Columns.Contains("Email"))
+                    txtEmail.Text = dgv.CurrentRow.Cells["Email"].Value?.ToString();
                 cboChucVu.Text = dgv.CurrentRow.Cells["ChucVu"].Value?.ToString();
             };
             gridPanel.Controls.Add(dgv);
@@ -147,12 +151,13 @@ namespace QLBanDienThoai
         public void TaiDanhSach()
         {
             dgv.DataSource = taoXml.loadDataGridView("NhanVien.xml");
-            if (dgv.Columns["MaNV"] != null) dgv.Columns["MaNV"].HeaderText = "Mã NV";
-            if (dgv.Columns["HoTen"] != null) { dgv.Columns["HoTen"].HeaderText = "Họ và tên"; dgv.Columns["HoTen"].FillWeight = 140; }
+            if (dgv.Columns["MaNV"] != null) { dgv.Columns["MaNV"].HeaderText = "Mã NV"; dgv.Columns["MaNV"].FillWeight = 70; }
+            if (dgv.Columns["HoTen"] != null) { dgv.Columns["HoTen"].HeaderText = "Họ và tên"; dgv.Columns["HoTen"].FillWeight = 135; }
             if (dgv.Columns["NgaySinh"] != null) dgv.Columns["NgaySinh"].HeaderText = "Ngày sinh";
-            if (dgv.Columns["GioiTinh"] != null) dgv.Columns["GioiTinh"].HeaderText = "Giới tính";
-            if (dgv.Columns["DiaChi"] != null) { dgv.Columns["DiaChi"].HeaderText = "Địa chỉ"; dgv.Columns["DiaChi"].FillWeight = 175; }
+            if (dgv.Columns["GioiTinh"] != null) { dgv.Columns["GioiTinh"].HeaderText = "Giới tính"; dgv.Columns["GioiTinh"].FillWeight = 65; }
+            if (dgv.Columns["DiaChi"] != null) { dgv.Columns["DiaChi"].HeaderText = "Địa chỉ"; dgv.Columns["DiaChi"].FillWeight = 165; }
             if (dgv.Columns["SDT"] != null) dgv.Columns["SDT"].HeaderText = "Số ĐT";
+            if (dgv.Columns["Email"] != null) { dgv.Columns["Email"].HeaderText = "Email"; dgv.Columns["Email"].FillWeight = 135; }
             if (dgv.Columns["ChucVu"] != null) dgv.Columns["ChucVu"].HeaderText = "Chức vụ";
         }
 
@@ -164,6 +169,7 @@ namespace QLBanDienThoai
                    $"<GioiTinh>{TaoXML.EscapeXml(cboGioiTinh.Text)}</GioiTinh>" +
                    $"<DiaChi>{TaoXML.EscapeXml(txtDiaChi.Text)}</DiaChi>" +
                    $"<SDT>{TaoXML.EscapeXml(txtSDT.Text)}</SDT>" +
+                   $"<Email>{TaoXML.EscapeXml(txtEmail.Text)}</Email>" +
                    $"<ChucVu>{TaoXML.EscapeXml(cboChucVu.Text)}</ChucVu>";
         }
 
@@ -192,9 +198,9 @@ namespace QLBanDienThoai
         private void BtnXoa_Click(object sender, EventArgs e)
         {
             string ma = txtMaNV.Text.Trim();
-            if (taoXml.KiemTraTonTai("HoaDon.xml", "MaNV", ma))
+            if (taoXml.KiemTraTonTai("HoaDon.xml", "MaNV", ma) || taoXml.KiemTraTonTai("PhieuNhap.xml", "MaNV", ma))
             {
-                MessageBox.Show("Nhân viên đã lập hóa đơn, không thể xóa!", "Ràng buộc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Nhân viên đã lập hóa đơn hoặc phiếu nhập, không thể xóa!", "Ràng buộc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (MessageBox.Show($"Xóa nhân viên '{ma}'?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)

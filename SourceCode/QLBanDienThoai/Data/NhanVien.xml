@@ -7,6 +7,7 @@
     <GioiTinh>Nam</GioiTinh>
     <DiaChi>48 Cao Thắng, Hải Châu, Đà Nẵng</DiaChi>
     <SDT>0905123456</SDT>
+    <Email>phamhuunguyen@ute.udn.vn</Email>
     <ChucVu>Quản lý cửa hàng</ChucVu>
   </NhanVien>
   <NhanVien>
@@ -16,6 +17,7 @@
     <GioiTinh>Nam</GioiTinh>
     <DiaChi>120 Nguyễn Lương Bằng, Liên Chiểu, Đà Nẵng</DiaChi>
     <SDT>0914234567</SDT>
+    <Email>huynhcongvu@ute.udn.vn</Email>
     <ChucVu>Quản lý kỹ thuật</ChucVu>
   </NhanVien>
   <NhanVien>
@@ -25,6 +27,7 @@
     <GioiTinh>Nữ</GioiTinh>
     <DiaChi>56 Lê Duẩn, Hải Châu, Đà Nẵng</DiaChi>
     <SDT>0935345678</SDT>
+    <Email>minhanh.sale@utemobile.vn</Email>
     <ChucVu>Nhân viên bán hàng</ChucVu>
   </NhanVien>
   <NhanVien>
@@ -34,6 +37,7 @@
     <GioiTinh>Nam</GioiTinh>
     <DiaChi>215 Điện Biên Phủ, Thanh Khê, Đà Nẵng</DiaChi>
     <SDT>0988456789</SDT>
+    <Email>quocbao.sale@utemobile.vn</Email>
     <ChucVu>Nhân viên bán hàng</ChucVu>
   </NhanVien>
   <NhanVien>
@@ -43,6 +47,7 @@
     <GioiTinh>Nữ</GioiTinh>
     <DiaChi>88 Ngũ Hành Sơn, Đà Nẵng</DiaChi>
     <SDT>0977567890</SDT>
+    <Email>thaovy.cash@utemobile.vn</Email>
     <ChucVu>Nhân viên thu ngân</ChucVu>
   </NhanVien>
 </NewDataSet>

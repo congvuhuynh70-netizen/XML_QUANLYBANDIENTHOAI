@@ -16,9 +16,12 @@
               </xs:element>
               <xs:element name="TenDT" type="xs:string" minOccurs="1" />
               <xs:element name="HangSX" type="xs:string" minOccurs="1" />
+              <xs:element name="HeDieuHanh" type="xs:string" minOccurs="1" />
+              <xs:element name="ChipXuLy" type="xs:string" minOccurs="1" />
               <xs:element name="RAM" type="xs:string" minOccurs="1" />
               <xs:element name="BoNho" type="xs:string" minOccurs="1" />
               <xs:element name="MauSac" type="xs:string" minOccurs="1" />
+              <xs:element name="MaNCC" type="xs:string" minOccurs="1" />
               <xs:element name="SoLuong" minOccurs="1">
                 <xs:simpleType>
                   <xs:restriction base="xs:int">
@@ -34,6 +37,7 @@
                 </xs:simpleType>
               </xs:element>
               <xs:element name="BaoHanh" type="xs:string" minOccurs="1" />
+              <xs:element name="HinhAnh" type="xs:string" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>

@@ -58,9 +58,13 @@ namespace QLBanDienThoai
                 "1. Điện thoại di động (DienThoai.xml)",
                 "2. Hóa đơn bán hàng (HoaDon.xml)",
                 "3. Chi tiết hóa đơn (ChiTietHoaDon.xml)",
-                "4. Khách hàng (KhachHang.xml)",
-                "5. Nhân viên (NhanVien.xml)",
-                "6. Tài khoản (TaiKhoan.xml)"
+                "4. Nhà cung cấp (NhaCungCap.xml)",
+                "5. Phiếu nhập kho (PhieuNhap.xml)",
+                "6. Chi tiết phiếu nhập (ChiTietPhieuNhap.xml)",
+                "7. Khách hàng (KhachHang.xml)",
+                "8. Nhân viên (NhanVien.xml)",
+                "9. Chấm công nhân viên (ChamCong.xml)",
+                "10. Tài khoản hệ thống (TaiKhoan.xml)"
             });
             cboBangDuLieu.SelectedIndex = 0;
             cboBangDuLieu.SelectedIndexChanged += (s, e) => XemTruocBaoCao();
@@ -141,9 +145,13 @@ namespace QLBanDienThoai
                 case 0: xmlName = "DienThoai"; xsltName = "XSLTDienThoai"; break;
                 case 1: xmlName = "HoaDon"; xsltName = "XSLTHoaDon"; break;
                 case 2: xmlName = "ChiTietHoaDon"; xsltName = "XSLTChiTietHoaDon"; break;
-                case 3: xmlName = "KhachHang"; xsltName = "XSLTKhachHang"; break;
-                case 4: xmlName = "NhanVien"; xsltName = "XSLTNhanVien"; break;
-                case 5: xmlName = "TaiKhoan"; xsltName = "XSLTTaiKhoan"; break;
+                case 3: xmlName = "NhaCungCap"; xsltName = "XSLTNhaCungCap"; break;
+                case 4: xmlName = "PhieuNhap"; xsltName = "XSLTPhieuNhap"; break;
+                case 5: xmlName = "ChiTietPhieuNhap"; xsltName = "XSLTChiTietPhieuNhap"; break;
+                case 6: xmlName = "KhachHang"; xsltName = "XSLTKhachHang"; break;
+                case 7: xmlName = "NhanVien"; xsltName = "XSLTNhanVien"; break;
+                case 8: xmlName = "ChamCong"; xsltName = "XSLTChamCong"; break;
+                case 9: xmlName = "TaiKhoan"; xsltName = "XSLTTaiKhoan"; break;
             }
 
             string htmlPath = taoXml.TimKiemXSLT(txtTuKhoa.Text.Trim(), xmlName, xsltName, moTrinhDuyetNgoai);

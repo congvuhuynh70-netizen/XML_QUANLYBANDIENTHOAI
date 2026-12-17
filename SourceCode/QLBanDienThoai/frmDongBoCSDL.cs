@@ -31,7 +31,7 @@ namespace QLBanDienThoai
 
             GroupBox grpSql = new GroupBox
             {
-                Text = " Kết nối & Đồng bộ CSDL SQL Server (QLBanDienThoai) ",
+                Text = " Kết nối && Đồng bộ CSDL SQL Server (QLBanDienThoai) ",
                 Font = UITheme.BoldFont,
                 ForeColor = UITheme.PrimaryDark,
                 BackColor = Color.White,
@@ -64,7 +64,7 @@ namespace QLBanDienThoai
             btnXmlToSql.Location = new Point(368, 66);
             btnXmlToSql.Click += BtnXmlToSql_Click;
 
-            Button btnValidateAll = UITheme.CreateButton("3. Kiểm tra hợp lệ 6 lược đồ XSD", UITheme.TealXsd, 245, 36);
+            Button btnValidateAll = UITheme.CreateButton("3. Kiểm tra hợp lệ 10 lược đồ XSD", UITheme.TealXsd, 255, 36);
             btnValidateAll.Location = new Point(616, 66);
             btnValidateAll.Click += (s, e) => KiemTraToanBoXSD();
 
@@ -93,7 +93,7 @@ namespace QLBanDienThoai
 
             GroupBox grpLog = new GroupBox
             {
-                Text = " Nhật ký xử lý đồng bộ & kiểm định dữ liệu ",
+                Text = " Nhật ký xử lý đồng bộ && kiểm định dữ liệu ",
                 Font = UITheme.BoldFont,
                 ForeColor = UITheme.PrimaryDark,
                 BackColor = Color.White,
@@ -129,12 +129,16 @@ namespace QLBanDienThoai
         {
             string[,] pairs =
             {
-                { "DienThoai.xml", "DienThoai.xsd", "XSLTDienThoai.xslt", "Danh mục Điện thoại di động" },
-                { "HoaDon.xml", "HoaDon.xsd", "XSLTHoaDon.xslt", "Danh sách Hóa đơn bán hàng" },
-                { "ChiTietHoaDon.xml", "ChiTietHoaDon.xsd", "XSLTChiTietHoaDon.xslt", "Chi tiết Hóa đơn bán điện thoại" },
-                { "KhachHang.xml", "KhachHang.xsd", "XSLTKhachHang.xslt", "Hồ sơ Khách hàng" },
-                { "NhanVien.xml", "NhanVien.xsd", "XSLTNhanVien.xslt", "Danh sách Nhân viên" },
-                { "TaiKhoan.xml", "TaiKhoan.xsd", "XSLTTaiKhoan.xslt", "Tài khoản & Phân quyền" }
+                { "DienThoai.xml", "DienThoai.xsd", "XSLTDienThoai.xslt" },
+                { "NhaCungCap.xml", "NhaCungCap.xsd", "XSLTNhaCungCap.xslt" },
+                { "PhieuNhap.xml", "PhieuNhap.xsd", "XSLTPhieuNhap.xslt" },
+                { "ChiTietPhieuNhap.xml", "ChiTietPhieuNhap.xsd", "XSLTChiTietPhieuNhap.xslt" },
+                { "HoaDon.xml", "HoaDon.xsd", "XSLTHoaDon.xslt" },
+                { "ChiTietHoaDon.xml", "ChiTietHoaDon.xsd", "XSLTChiTietHoaDon.xslt" },
+                { "KhachHang.xml", "KhachHang.xsd", "XSLTKhachHang.xslt" },
+                { "NhanVien.xml", "NhanVien.xsd", "XSLTNhanVien.xslt" },
+                { "ChamCong.xml", "ChamCong.xsd", "XSLTChamCong.xslt" },
+                { "TaiKhoan.xml", "TaiKhoan.xsd", "XSLTTaiKhoan.xslt" }
             };
 
             DataTable dt = new DataTable();

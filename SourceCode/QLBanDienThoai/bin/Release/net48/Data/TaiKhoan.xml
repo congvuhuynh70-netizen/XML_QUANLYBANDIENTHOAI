@@ -5,29 +5,34 @@
     <MatKhau>123456</MatKhau>
     <MaNV>NV001</MaNV>
     <Quyen>Quản lý</Quyen>
+    <TrangThai>Hoạt động</TrangThai>
   </TaiKhoan>
   <TaiKhoan>
     <TenDangNhap>nguyenph</TenDangNhap>
     <MatKhau>123456</MatKhau>
     <MaNV>NV001</MaNV>
     <Quyen>Quản lý</Quyen>
+    <TrangThai>Hoạt động</TrangThai>
   </TaiKhoan>
   <TaiKhoan>
     <TenDangNhap>vuhc</TenDangNhap>
     <MatKhau>123456</MatKhau>
     <MaNV>NV002</MaNV>
     <Quyen>Quản lý</Quyen>
+    <TrangThai>Hoạt động</TrangThai>
   </TaiKhoan>
   <TaiKhoan>
     <TenDangNhap>minhanh</TenDangNhap>
     <MatKhau>123456</MatKhau>
     <MaNV>NV003</MaNV>
     <Quyen>Nhân viên</Quyen>
+    <TrangThai>Hoạt động</TrangThai>
   </TaiKhoan>
   <TaiKhoan>
     <TenDangNhap>quocbao</TenDangNhap>
     <MatKhau>123456</MatKhau>
     <MaNV>NV004</MaNV>
     <Quyen>Nhân viên</Quyen>
+    <TrangThai>Hoạt động</TrangThai>
   </TaiKhoan>
 </NewDataSet>

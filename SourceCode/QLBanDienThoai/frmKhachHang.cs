@@ -8,7 +8,7 @@ namespace QLBanDienThoai
     public class frmKhachHang : Form
     {
         private readonly TaoXML taoXml = new TaoXML();
-        private TextBox txtMaKH, txtTenKH, txtDiaChi, txtSDT, txtEmail, txtTimKiem;
+        private TextBox txtMaKH, txtTenKH, txtDiaChi, txtSDT, txtEmail, txtNgayThamGia, txtTimKiem;
         private DataGridView dgv;
 
         public frmKhachHang()
@@ -25,8 +25,8 @@ namespace QLBanDienThoai
             Size = new Size(1040, 650);
 
             Panel header = UITheme.CreateHeaderBanner(
-                "QUẢN LÝ KHÁCH HÀNG (KhachHang.xml)",
-                "Quản lý hồ sơ khách hàng mua điện thoại, tìm kiếm XPath, kiểm tra KhachHang.xsd và xuất Web XSLT");
+                "QUẢN LÝ HỒ SƠ KHÁCH HÀNG (KhachHang.xml)",
+                "Quản lý khách hàng mua điện thoại & bảo hành, tra cứu XPath, kiểm định KhachHang.xsd và xuất Web XSLT");
 
             GroupBox grp = new GroupBox
             {
@@ -38,12 +38,13 @@ namespace QLBanDienThoai
                 Height = 148
             };
 
-            txtMaKH = AddField(grp, "Mã KH:", 18, 28, 75, 125);
-            txtTenKH = AddField(grp, "Họ và tên:", 240, 28, 82, 240);
-            txtSDT = AddField(grp, "Số ĐT:", 585, 28, 65, 185);
+            txtMaKH = AddField(grp, "Mã KH:", 18, 28, 72, 110);
+            txtTenKH = AddField(grp, "Họ và tên:", 218, 28, 82, 235);
+            txtSDT = AddField(grp, "Số ĐT:", 552, 28, 58, 145);
+            txtNgayThamGia = AddField(grp, "Ngày TG:", 775, 28, 72, 125);
 
-            txtDiaChi = AddField(grp, "Địa chỉ:", 18, 66, 75, 467);
-            txtEmail = AddField(grp, "Email:", 585, 66, 65, 260);
+            txtDiaChi = AddField(grp, "Địa chỉ:", 18, 66, 72, 445);
+            txtEmail = AddField(grp, "Email:", 552, 66, 58, 360);
 
             Button btnMoi = UITheme.CreateButton("Mã mới", UITheme.NeutralGray, 94, 32);
             btnMoi.Location = new Point(18, 104);
@@ -54,6 +55,7 @@ namespace QLBanDienThoai
                 txtDiaChi.Clear();
                 txtSDT.Clear();
                 txtEmail.Clear();
+                txtNgayThamGia.Text = DateTime.Now.ToString("yyyy-MM-dd");
                 txtTenKH.Focus();
             };
 
@@ -83,12 +85,7 @@ namespace QLBanDienThoai
 
             grp.Controls.AddRange(new Control[] { btnMoi, btnThem, btnSua, btnXoa, btnXsd, btnXslt });
 
-            Panel searchBar = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 44,
-                BackColor = Color.FromArgb(238, 245, 252)
-            };
+            Panel searchBar = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Color.FromArgb(238, 245, 252) };
             Label lbl = new Label { Text = "Tìm kiếm XPath (Mã / Tên / SĐT):", Font = UITheme.BoldFont, AutoSize = true, Location = new Point(18, 12) };
             txtTimKiem = new TextBox { Font = UITheme.RegularFont, Location = new Point(250, 9), Size = new Size(270, 26) };
             Button btnTim = UITheme.CreateButton("Tìm kiếm", UITheme.PrimaryBlue, 105, 28);
@@ -97,9 +94,8 @@ namespace QLBanDienThoai
             {
                 string kw = txtTimKiem.Text.Trim().Replace("'", "");
                 if (string.IsNullOrEmpty(kw)) { TaiDanhSach(); return; }
-                DataTable dt = taoXml.TimKiemXPath("KhachHang.xml",
+                dgv.DataSource = taoXml.TimKiemXPath("KhachHang.xml",
                     $"/NewDataSet/KhachHang[contains(MaKH,'{kw}') or contains(TenKH,'{kw}') or contains(SDT,'{kw}')]");
-                dgv.DataSource = dt;
             };
             Button btnAll = UITheme.CreateButton("Tất cả", UITheme.NeutralGray, 90, 28);
             btnAll.Location = new Point(645, 8);
@@ -117,6 +113,8 @@ namespace QLBanDienThoai
                 txtDiaChi.Text = dgv.CurrentRow.Cells["DiaChi"].Value?.ToString();
                 txtSDT.Text = dgv.CurrentRow.Cells["SDT"].Value?.ToString();
                 txtEmail.Text = dgv.CurrentRow.Cells["Email"].Value?.ToString();
+                if (dgv.Columns.Contains("NgayThamGia"))
+                    txtNgayThamGia.Text = dgv.CurrentRow.Cells["NgayThamGia"].Value?.ToString();
             };
             gridPanel.Controls.Add(dgv);
 
@@ -139,29 +137,28 @@ namespace QLBanDienThoai
         {
             dgv.DataSource = taoXml.loadDataGridView("KhachHang.xml");
             if (dgv.Columns["MaKH"] != null) dgv.Columns["MaKH"].HeaderText = "Mã KH";
-            if (dgv.Columns["TenKH"] != null) dgv.Columns["TenKH"].HeaderText = "Họ và tên khách hàng";
-            if (dgv.Columns["DiaChi"] != null) { dgv.Columns["DiaChi"].HeaderText = "Địa chỉ"; dgv.Columns["DiaChi"].FillWeight = 180; }
+            if (dgv.Columns["TenKH"] != null) { dgv.Columns["TenKH"].HeaderText = "Họ và tên khách hàng"; dgv.Columns["TenKH"].FillWeight = 140; }
+            if (dgv.Columns["DiaChi"] != null) { dgv.Columns["DiaChi"].HeaderText = "Địa chỉ"; dgv.Columns["DiaChi"].FillWeight = 175; }
             if (dgv.Columns["SDT"] != null) dgv.Columns["SDT"].HeaderText = "Số điện thoại";
             if (dgv.Columns["Email"] != null) dgv.Columns["Email"].HeaderText = "Email";
+            if (dgv.Columns["NgayThamGia"] != null) dgv.Columns["NgayThamGia"].HeaderText = "Ngày tham gia";
         }
 
         private string BuildInner()
         {
+            string ngay = string.IsNullOrWhiteSpace(txtNgayThamGia.Text) ? DateTime.Now.ToString("yyyy-MM-dd") : txtNgayThamGia.Text.Trim();
             return $"<MaKH>{TaoXML.EscapeXml(txtMaKH.Text)}</MaKH>" +
                    $"<TenKH>{TaoXML.EscapeXml(txtTenKH.Text)}</TenKH>" +
                    $"<DiaChi>{TaoXML.EscapeXml(txtDiaChi.Text)}</DiaChi>" +
                    $"<SDT>{TaoXML.EscapeXml(txtSDT.Text)}</SDT>" +
-                   $"<Email>{TaoXML.EscapeXml(txtEmail.Text)}</Email>";
+                   $"<Email>{TaoXML.EscapeXml(txtEmail.Text)}</Email>" +
+                   $"<NgayThamGia>{TaoXML.EscapeXml(ngay)}</NgayThamGia>";
         }
 
         private void BtnThem_Click(object sender, EventArgs e)
         {
             string ma = txtMaKH.Text.Trim();
-            if (string.IsNullOrEmpty(ma) || string.IsNullOrWhiteSpace(txtTenKH.Text))
-            {
-                MessageBox.Show("Vui lòng nhập Mã khách hàng và Họ tên!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            if (string.IsNullOrEmpty(ma) || string.IsNullOrWhiteSpace(txtTenKH.Text)) return;
             if (taoXml.KiemTraTonTai("KhachHang.xml", "MaKH", ma))
             {
                 MessageBox.Show("Mã khách hàng đã tồn tại!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
