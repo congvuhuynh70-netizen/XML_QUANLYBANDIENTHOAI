@@ -1,6 +1,11 @@
-# Build intermediate artifacts (keep Data and deliverables tracked)
-SourceCode/QLBanDienThoai/obj/
-SourceCode/QLBanDienThoai/bin/Debug/
+bin/
+obj/
 .vs/
 *.user
 *.suo
+BaiNop_GoogleDrive/
+BaiNop_TronBo/
+BaoCao/
+VideoDemo/
+WebApp/Data/LastSynced_*.sql
+Link*.txt
