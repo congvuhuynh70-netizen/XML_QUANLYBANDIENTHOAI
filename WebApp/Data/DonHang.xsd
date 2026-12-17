@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="DonHang">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaDH" type="xs:string" minOccurs="1" />
+              <xs:element name="MaKH" type="xs:string" minOccurs="1" />
+              <xs:element name="TenKhach" type="xs:string" minOccurs="1" />
+              <xs:element name="SDTGiaoHang" type="xs:string" minOccurs="1" />
+              <xs:element name="DiaChiGiao" type="xs:string" minOccurs="1" />
+              <xs:element name="NgayDat" type="xs:string" minOccurs="1" />
+              <xs:element name="PhuongThuc" type="xs:string" minOccurs="1" />
+              <xs:element name="TongTien" type="xs:long" minOccurs="1" />
+              <xs:element name="TrangThai" type="xs:string" minOccurs="1" />
+              <xs:element name="LyDoHuy" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="PK_DonHang">
+      <xs:selector xpath="DonHang" />
+      <xs:field xpath="MaDH" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

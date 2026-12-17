@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTE Mobile AI - Website Quản Lý &amp; Bán Điện Thoại Di Động Ứng Dụng XML</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('store')">
+        <div class="brand-badge">AI</div>
+        <div>
+          <h1>UTE MOBILE XML &amp; AI STORE</h1>
+          <small>Phạm Hữu Nguyên (23115053122327 - TK) • Huỳnh Công Vũ (2415053122151)</small>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="store" onclick="switchTab('store')">📱 Cửa Hàng &amp; Tìm Kiếm AI</button>
+        <button class="nav-btn" data-tab="compare" onclick="switchTab('compare')">⚖️ So Sánh AI (<span id="cmpCount">0</span>)</button>
+        <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">📦 Đặt Mua &amp; Hủy Đơn</button>
+        <button class="nav-btn" data-tab="news" onclick="switchTab('news')">📰 Tin Tức &amp; RSS XML</button>
+        <button class="nav-btn" data-tab="cskh" onclick="switchTab('cskh')">🎧 Chăm Sóc KH</button>
+        <button class="nav-btn" data-tab="admin" onclick="switchTab('admin')">⚙️ Quản Trị XML/XSD/XSLT</button>
+        <button class="nav-btn cart-pill" onclick="switchTab('cart')">🛒 Giỏ Hàng (<span id="cartCount">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: STOREFRONT & SEARCH ALGORITHMS ==================== -->
+    <section id="tab-store">
+      <div class="hero">
+        <div>
+          <span class="hero-tag">✨ ĐỒ ÁN CÔNG NGHỆ XML • WEBSITE + AI CHATBOT + RSS 2.0 + XSLT</span>
+          <h2>Hệ Thống Website Bán Điện Thoại Di Động Trực Tuyến Ứng Dụng XML &amp; Trí Tuệ Nhân Tạo</h2>
+          <p>Quản lý danh mục, chi tiết cấu hình, sản phẩm bán chạy nhất, đặt &amp; hủy đơn hàng trực tuyến, tư vấn khách hàng tự động bằng AI Chatbot và 3 thuật toán tìm kiếm thông minh trên dữ liệu XML.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="toggleChatbot(true)">🤖 Mở Trợ Lý AI Tư Vấn Chọn Máy</button>
+            <a class="btn btn-outline" href="/rss.xml" target="_blank" style="text-decoration:none">📡 Xem Luồng RSS 2.0 XML</a>
+            <a class="btn btn-outline" href="/webservice/products.xml" target="_blank" style="text-decoration:none">🌐 XML Web Service API</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box"><strong id="stTotalModels">10 dòng máy</strong><span>Lưu trữ chuẩn DienThoai.xml</span></div>
+          <div class="stat-box"><strong id="stBestSellers">7 máy HOT</strong><span>Sản phẩm bán chạy nhất</span></div>
+          <div class="stat-box"><strong>12 / 12 XSD</strong><span>Hợp lệ Schema 100%</span></div>
+          <div class="stat-box"><strong>3 Thuật toán</strong><span>XPath • Levenshtein • AI TF-IDF</span></div>
+        </div>
+      </div>
+
+      <!-- Search Algorithms Interactive Lab -->
+      <div class="search-lab">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="color:var(--primary); font-size:15px;">🔍 Bộ Máy Tìm Kiếm Sản Phẩm Đa Thuật Toán Trên Website (XML Search Engine)</strong>
+          <span style="font-size:12px; color:var(--muted);">Thử gõ sai chính tả như <em>"ipone 16"</em>, <em>"samung s24"</em> hoặc <em>"leica duoi 18 trieu"</em></span>
+        </div>
+        <div class="search-row">
+          <input id="txtSearch" class="input" placeholder="Nhập tên điện thoại, chip xử lý, camera hoặc tầm giá (VD: iphone 16, s24 ultra, 18 triệu)..." oninput="runSearch()" />
+          <select id="selAlgo" onchange="runSearch()">
+            <option value="hybrid_ai">🧠 Thuật toán 1: AI TF-IDF Weighted Ranking (Đề xuất)</option>
+            <option value="fuzzy">🔤 Thuật toán 2: Fuzzy Levenshtein (Chống sai chính tả)</option>
+            <option value="xpath">📄 Thuật toán 3: Truy vấn XPath 1.0 DOM thuần</option>
+          </select>
+          <select id="selPrice" onchange="runSearch()">
+            <option value="0">💰 Mọi mức giá</option>
+            <option value="15000000">Dưới 15 triệu</option>
+            <option value="25000000">Dưới 25 triệu</option>
+            <option value="36000000">Dưới 36 triệu</option>
+          </select>
+          <select id="selMode" onchange="runSearch()">
+            <option value="all">📋 Tất cả sản phẩm</option>
+            <option value="banchay">🔥 Sản phẩm bán chạy nhất</option>
+            <option value="dangban">✅ Sản phẩm đang bán</option>
+          </select>
+          <button class="btn btn-dark" onclick="resetSearch()">Làm mới</button>
+        </div>
+        <div class="algo-trace">
+          <span>Biểu thức / Cơ chế thực thi: <code id="lblXpathTrace">/NewDataSet/DienThoai</code></span>
+          <span>Kết quả: <strong id="lblMatchCount">10</strong> sản phẩm • Thời gian: <strong id="lblElapsed">0.5</strong> ms</span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-pills" id="categoryPills"></div>
+
+      <!-- Phone Product Grid -->
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: AI SMART COMPARISON ==================== -->
+    <section id="tab-compare" class="hidden">
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>⚖️ So Sánh Cấu Hình &amp; Chấm Điểm AI Giữa Các Dòng Điện Thoại</h3>
+          <button class="btn btn-outline" onclick="clearCompare()">Xóa danh sách so sánh</button>
+        </div>
+        <p style="font-size:13.5px; color:var(--muted); margin-top:0;">Chọn tối đa 3 mẫu điện thoại từ Cửa hàng (nút <strong>⚖️</strong>) để hệ thống AI phân tích ưu thế cấu hình, hiệu năng/giá thành từ tệp <code>DienThoai.xml</code>.</p>
+        <div id="compareContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CART & CHECKOUT ==================== -->
+    <section id="tab-cart" class="hidden">
+      <div class="grid-2">
+        <div class="card-panel">
+          <h3>🛒 Giỏ Hàng Trực Tuyến Của Bạn</h3>
+          <div id="cartTableWrap"></div>
+        </div>
+        <div class="card-panel">
+          <h3>📝 Thông Tin Đặt Mua Trực Tuyến (Lưu vào DonHang.xml)</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label style="font-size:13px; font-weight:600;">Họ và tên người nhận *</label>
+              <input id="chkName" class="input" value="Phạm Hữu Nguyên" />
+            </div>
+            <div>
+              <label style="font-size:13px; font-weight:600;">Số điện thoại liên hệ *</label>
+              <input id="chkPhone" class="input" value="0905123456" />
+            </div>
+            <div>
+              <label style="font-size:13px; font-weight:600;">Địa chỉ giao hàng tận nơi *</label>
+              <input id="chkAddr" class="input" value="48 Cao Thắng, Hải Châu, Đà Nẵng" />
+            </div>
+            <div>
+              <label style="font-size:13px; font-weight:600;">Phương thức thanh toán</label>
+              <select id="chkMethod">
+                <option>Thanh toán khi nhận hàng (COD)</option>
+                <option>Chuyển khoản QR Ngân hàng 24/7</option>
+                <option>Trả góp 0% qua thẻ tín dụng</option>
+              </select>
+            </div>
+            <button class="btn btn-success" style="padding:12px; font-size:14.5px;" onclick="submitOrder()">✅ XÁC NHẬN ĐẶT MUA TRỰC TUYẾN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ONLINE ORDERS & CANCELLATION ==================== -->
+    <section id="tab-orders" class="hidden">
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3>📦 Tra Cứu, Theo Dõi &amp; Hủy Đơn Hàng Trực Tuyến (DonHang.xml - ChiTietDonHang.xml)</h3>
+          <div style="display:flex; gap:8px;">
+            <input id="txtOrderFilter" class="input" style="width:240px" placeholder="Lọc theo Mã ĐH / Tên / SĐT..." oninput="renderOrders()" />
+            <a class="btn btn-purple" href="/xslt/DonHang" target="_blank" style="text-decoration:none">🖨️ Xuất Báo Cáo XSLT</a>
+          </div>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">Khách hàng có thể chủ động <strong>Hủy đơn hàng trực tuyến</strong> đối với các đơn ở trạng thái <em>Chờ xác nhận</em> hoặc <em>Đang giao</em>; hệ thống tự động hoàn lại số lượng tồn kho vào <code>DienThoai.xml</code>.</p>
+        <div id="ordersListWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TECH NEWS & RSS 2.0 FEED ==================== -->
+    <section id="tab-news" class="hidden">
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3>📰 Chuyên Mục Tin Tức Công Nghệ &amp; Phát Hành RSS Feed 2.0 Chuẩn XML (TinTuc.xml)</h3>
+          <div style="display:flex; gap:8px;">
+            <a class="btn btn-primary" href="/rss.xml" target="_blank" style="text-decoration:none">📡 Mở Tệp RSS 2.0 (/rss.xml)</a>
+            <a class="btn btn-purple" href="/xslt/TinTuc" target="_blank" style="text-decoration:none">🖨️ Xem Qua XSLTTinTuc.xslt</a>
+          </div>
+        </div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CUSTOMER CARE (CSKH) ==================== -->
+    <section id="tab-cskh" class="hidden">
+      <div class="grid-2">
+        <div class="card-panel">
+          <h3>🎧 Gửi Yêu Cầu Chăm Sóc Khách Hàng &amp; Tư Vấn Bảo Hành</h3>
+          <div style="display:flex; flex-direction:column; gap:11px;">
+            <input id="csName" class="input" placeholder="Họ và tên của bạn *" />
+            <input id="csPhone" class="input" placeholder="Số điện thoại liên hệ *" />
+            <input id="csEmail" class="input" placeholder="Địa chỉ Email" />
+            <select id="csTopic">
+              <option>Tư vấn cấu hình &amp; chọn mua máy</option>
+              <option>Tư vấn trả góp 0% lãi suất</option>
+              <option>Tra cứu chế độ bảo hành chính hãng</option>
+              <option>Hỗ trợ thu cũ đổi mới lên đời</option>
+            </select>
+            <textarea id="csContent" rows="4" placeholder="Nhập nội dung cần cửa hàng tư vấn hỗ trợ..."></textarea>
+            <button class="btn btn-primary" onclick="submitCskh()">📨 Gửi Phiếu Yêu Cầu Hỗ Trợ (Lưu vào ChamSocKH.xml)</button>
+          </div>
+        </div>
+        <div class="card-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>💬 Danh Sách Phản Hồi Chăm Sóc Khách Hàng</h3>
+            <a class="btn btn-purple" href="/xslt/ChamSocKH" target="_blank" style="text-decoration:none">Báo cáo XSLT</a>
+          </div>
+          <div id="cskhListWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: ADMIN DASHBOARD (XML / XSD / XSLT / SQL) ==================== -->
+    <section id="tab-admin" class="hidden">
+      <div id="adminLoginBox" class="card-panel" style="max-width:460px; margin:20px auto;">
+        <h3>🔐 Đăng Nhập Quản Trị Hệ Thống (TaiKhoan.xml)</h3>
+        <p style="font-size:13px; color:var(--muted);">Tài khoản mẫu: <code>admin</code> / <code>123456</code> (hoặc <code>nguyenph</code>, <code>vuhc</code>)</p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <input id="admUser" class="input" value="admin" placeholder="Tên đăng nhập" />
+          <input id="admPass" type="password" class="input" value="123456" placeholder="Mật khẩu" />
+          <button class="btn btn-dark" onclick="doAdminLogin()">Đăng nhập Quản trị Web</button>
+        </div>
+      </div>
+
+      <div id="adminWorkspace" class="hidden">
+        <div class="card-panel" style="background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="color:#fff; margin:0;">⚙️ TRUNG TÂM QUẢN TRỊ DỮ LIỆU XML • XSD • XSLT • SQL SERVER</h3>
+              <small id="admWelcome" style="color:#93c5fd;"></small>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="showAdminSub('phones')">📱 QL Sản Phẩm XML</button>
+              <button class="btn btn-primary" onclick="showAdminSub('orders')">📦 Duyệt Đơn Hàng</button>
+              <button class="btn btn-primary" onclick="showAdminSub('news')">📰 QL Tin Tức &amp; CSKH</button>
+              <button class="btn btn-success" onclick="showAdminSub('xsd')">🛡️ Kiểm Định 12 XSD &amp; SQL</button>
+              <button class="btn btn-purple" onclick="showAdminSub('xslt')">🖨️ Xem 12 Báo Cáo XSLT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Sub 1: CRUD Phones -->
+        <div id="adm-sub-phones" class="card-panel">
+          <h3>📱 Quản Lý Sản Phẩm Điện Thoại (Thêm / Sửa / Xóa trực tiếp trên DienThoai.xml)</h3>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <input id="fMaDT" class="input" placeholder="Mã ĐT (Để trống = tự tăng)" />
+            <input id="fTenDT" class="input" placeholder="Tên điện thoại *" />
+            <select id="fHangSX"><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>OPPO</option><option>Vivo</option><option>Realme</option></select>
+            <input id="fChip" class="input" placeholder="Chip xử lý (VD: Apple A18 Pro)" value="Apple A18 Pro" />
+            <input id="fRam" class="input" placeholder="RAM (VD: 12GB)" value="12GB" />
+            <input id="fBoNho" class="input" placeholder="Bộ nhớ (VD: 256GB)" value="256GB" />
+            <input id="fPin" class="input" placeholder="Pin (VD: 5000 mAh)" value="5000 mAh" />
+            <input id="fDonGia" type="number" class="input" placeholder="Đơn giá VNĐ *" value="22990000" />
+            <input id="fSoLuong" type="number" class="input" placeholder="Số lượng tồn *" value="20" />
+            <select id="fBanChay"><option value="Có">🔥 Sản phẩm Bán chạy: Có</option><option value="Không">Bán chạy: Không</option></select>
+            <select id="fTrangThai"><option>Đang bán</option><option>Tạm hết hàng</option><option>Ngừng kinh doanh</option></select>
+            <select id="fHinhAnh">
+              <option>iphone16promax.png</option><option>s24ultra.jpg</option><option>xiaomi14tpro.jpg</option>
+              <option>oppofindx8.jpg</option><option>galaxya55.jpeg</option><option>iphone16plus.png</option>
+              <option>zflip6.png</option><option>vivov40.png</option><option>iphone15.png</option><option>realme13pro.png</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:16px;">
+            <button class="btn btn-success" onclick="saveAdminPhone()">💾 Lưu vào DienThoai.xml</button>
+            <button class="btn btn-outline" onclick="clearPhoneForm()">Làm mới ô nhập</button>
+          </div>
+          <div id="admPhonesTable"></div>
+        </div>
+
+        <!-- Admin Sub 2: Approve / Cancel Orders -->
+        <div id="adm-sub-orders" class="card-panel hidden">
+          <h3>📦 Quản Lý &amp; Cập Nhật Trạng Thái Đơn Hàng Trực Tuyến (DonHang.xml)</h3>
+          <div id="admOrdersTable"></div>
+        </div>
+
+        <!-- Admin Sub 3: News & CSKH Reply -->
+        <div id="adm-sub-news" class="card-panel hidden">
+          <div class="grid-2">
+            <div>
+              <h3>📰 Đăng Tin Tức Công Nghệ Mới (TinTuc.xml &amp; RSS)</h3>
+              <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                <input id="nTieuDe" class="input" placeholder="Tiêu đề bài viết *" />
+                <input id="nDanhMuc" class="input" value="Đánh giá &amp; Tư vấn AI" placeholder="Chuyên mục" />
+                <input id="nTomTat" class="input" placeholder="Tóm tắt ngắn gọn *" />
+                <textarea id="nNoiDung" rows="3" placeholder="Nội dung chi tiết..."></textarea>
+                <button class="btn btn-success" onclick="saveAdminNews()">Đăng bài lên Website &amp; RSS</button>
+              </div>
+              <div id="admNewsList"></div>
+            </div>
+            <div>
+              <h3>🎧 Phản Hồi Yêu Cầu Chăm Sóc Khách Hàng &amp; Nhật Ký Chatbot AI</h3>
+              <div id="admCskhList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Sub 4: 12 XSD Validation & SQL Server Sync -->
+        <div id="adm-sub-xsd" class="card-panel hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>🛡️ Kiểm Tra Tính Hợp Lệ 12 Lược Đồ XSD &amp; Đồng Bộ CSDL SQL Server</h3>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary" onclick="loadXsdValidation()">🔄 Kiểm tra lại 12 XSD</button>
+              <button class="btn btn-success" onclick="syncXmlToSql()">🗄️ Đồng bộ 12 XML -> SQL Server</button>
+            </div>
+          </div>
+          <div id="syncSqlAlert" class="hidden" style="padding:12px; background:#ecfdf5; border:1px solid #10b981; border-radius:8px; margin-bottom:14px; font-size:13px;"></div>
+          <div id="xsdTableWrap"></div>
+        </div>
+
+        <!-- Admin Sub 5: Live 12 XSLT Report Viewer -->
+        <div id="adm-sub-xslt" class="card-panel hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>🖨️ Trung Tâm Biến Đổi &amp; Hiển Thị Trình Duyệt Bằng XSLT (12 Mẫu XSLT)</h3>
+            <div style="display:flex; gap:8px;">
+              <select id="selXsltReport" onchange="previewXslt()" style="width:240px;">
+                <option value="DienThoai">1. XSLTDienThoai.xslt</option>
+                <option value="DanhMuc">2. XSLTDanhMuc.xslt</option>
+                <option value="DonHang">3. XSLTDonHang.xslt</option>
+                <option value="ChiTietDonHang">4. XSLTChiTietDonHang.xslt</option>
+                <option value="TinTuc">5. XSLTTinTuc.xslt</option>
+                <option value="ChamSocKH">6. XSLTChamSocKH.xslt</option>
+                <option value="LichSuChatbot">7. XSLTLichSuChatbot.xslt</option>
+                <option value="KhachHang">8. XSLTKhachHang.xslt</option>
+                <option value="NhaCungCap">9. XSLTNhaCungCap.xslt</option>
+                <option value="PhieuNhap">10. XSLTPhieuNhap.xslt</option>
+                <option value="NhanVien">11. XSLTNhanVien.xslt</option>
+                <option value="TaiKhoan">12. XSLTTaiKhoan.xslt</option>
+              </select>
+              <input id="txtXsltFilter" class="input" style="width:190px;" placeholder="Tham số lọc Data..." oninput="previewXslt()" />
+              <button class="btn btn-purple" onclick="openXsltNewTab()">🌐 Mở Toàn Trang Web</button>
+            </div>
+          </div>
+          <iframe id="xsltFrame" style="width:100%; height:520px; border:1px solid #cbd5e1; border-radius:10px; background:#fff;"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="detailModalContent"></div>
+  </div>
+
+  <!-- FLOATING AI CHATBOT ADVISOR -->
+  <button class="chatbot-fab" onclick="toggleChatbot()">🤖 Tư Vấn AI Chatbot</button>
+  <div id="chatbotDrawer" class="chatbot-drawer hidden">
+    <div class="chat-hdr">
+      <div>
+        <strong style="font-size:14.5px;">🤖 Trợ Lý AI Tư Vấn UTE Mobile</strong>
+        <div style="font-size:11px; opacity:0.88;">Đọc dữ liệu trực tiếp từ DienThoai.xml &amp; DonHang.xml</div>
+      </div>
+      <button class="btn btn-outline" style="padding:3px 9px; font-size:12px;" onclick="toggleChatbot(false)">✕</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg msg-ai">Xin chào! Mình là <strong>Trợ lý AI của UTE Mobile</strong> 👋
+Mình có thể tư vấn chọn điện thoại theo tầm giá, nhu cầu chơi game/chụp ảnh, so sánh 2 dòng máy, hoặc tra cứu trạng thái đơn hàng (VD: <code>DH003</code>) trực tiếp từ cơ sở dữ liệu XML!</div>
+    </div>
+    <div class="chat-chips">
+      <span class="chip-q" onclick="quickAsk('Tư vấn điện thoại dưới 18 triệu chụp ảnh đẹp pin trâu')">📱 Dưới 18tr chụp đẹp</span>
+      <span class="chip-q" onclick="quickAsk('So sánh iPhone 16 Pro Max và Samsung S24 Ultra')">⚖️ iPhone 16PM vs S24U</span>
+      <span class="chip-q" onclick="quickAsk('Điện thoại chơi game mạnh cho sinh viên')">🎮 Máy gaming sinh viên</span>
+      <span class="chip-q" onclick="quickAsk('Kiểm tra đơn hàng DH003')">📦 Tra đơn DH003</span>
+    </div>
+    <div class="chat-input-bar">
+      <input id="chatInput" class="input" placeholder="Nhập câu hỏi cho AI tư vấn..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="btn btn-purple" onclick="sendChat()">Gửi</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#fff; font-size:15px;">ĐỒ ÁN CUỐI KỲ HỌC PHẦN CÔNG NGHỆ XML - TRƯỜNG ĐH SƯ PHẠM KỸ THUẬT (ĐHĐN)</strong>
+        <div>Đề tài: Ứng dụng XML &amp; AI trong Website Quản Lý và Bán Điện Thoại Di Động Trực Tuyến</div>
+      </div>
+      <div>
+        <div>👨‍💻 <strong>Phạm Hữu Nguyên</strong> - MSSV: 23115053122327 (TK)</div>
+        <div>👨‍💻 <strong>Huỳnh Công Vũ</strong> - MSSV: 2415053122151</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

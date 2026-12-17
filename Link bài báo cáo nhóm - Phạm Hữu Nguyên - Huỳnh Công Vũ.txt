@@ -6,7 +6,7 @@ https://drive.google.com/drive/folders/1yq7VnpawUOCfnk8s57NZv1_IdMqjmDoq?usp=sha
 https://github.com/congvuhuynh70-netizen/XML_QUANLYBANDIENTHOAI.git
 
 --------------------------------------------------------------------
-ĐỀ TÀI: Ứng dụng XML trong Quản Lý Bán Điện Thoại Di Động
+ĐỀ TÀI: Ứng dụng XML & AI trong Website Quản Lý và Bán Điện Thoại Di Động Trực Tuyến
 SINH VIÊN THỰC HIỆN:
 - Phạm Hữu Nguyên - 23115053122327 (TK)
 - Huỳnh Công Vũ   - 2415053122151

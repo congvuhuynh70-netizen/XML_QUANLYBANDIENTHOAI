@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="LichSuChatbot">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaChat" type="xs:string" minOccurs="1" />
+              <xs:element name="KhachHang" type="xs:string" minOccurs="1" />
+              <xs:element name="CauHoi" type="xs:string" minOccurs="1" />
+              <xs:element name="PhanHoiAI" type="xs:string" minOccurs="1" />
+              <xs:element name="GoiYSanPham" type="xs:string" minOccurs="0" />
+              <xs:element name="ThoiGian" type="xs:string" minOccurs="1" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="PK_LichSuChatbot">
+      <xs:selector xpath="LichSuChatbot" />
+      <xs:field xpath="MaChat" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

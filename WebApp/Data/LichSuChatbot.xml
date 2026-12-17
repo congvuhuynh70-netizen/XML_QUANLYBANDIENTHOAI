@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <LichSuChatbot>
+    <MaChat>CHAT001</MaChat>
+    <KhachHang>Khách truy cập #101</KhachHang>
+    <CauHoi>Tư vấn điện thoại dưới 18 triệu chụp ảnh đẹp pin trâu</CauHoi>
+    <PhanHoiAI>Dựa trên ngân sách dưới 18 triệu, AI gợi ý số 1 là Xiaomi 14T Pro 5G (16.990.000đ - ống kính Leica, RAM 12GB/512GB, pin 5000mAh sạc 120W) và Vivo V40 5G ZEISS (12.990.000đ - pin 5500mAh).</PhanHoiAI>
+    <GoiYSanPham>DT005, DT007</GoiYSanPham>
+    <ThoiGian>2026-12-17 09:20</ThoiGian>
+  </LichSuChatbot>
+  <LichSuChatbot>
+    <MaChat>CHAT002</MaChat>
+    <KhachHang>Khách truy cập #102</KhachHang>
+    <CauHoi>So sánh iPhone 16 Pro Max với Samsung S24 Ultra</CauHoi>
+    <PhanHoiAI>iPhone 16 Pro Max (34.990.000đ) vượt trội về quay video 4K120fps và chip A18 Pro iOS 18; trong khi Galaxy S24 Ultra (29.990.000đ) lợi thế bút S-Pen, RAM 12GB, camera 200MP và tiết kiệm hơn 5 triệu đồng.</PhanHoiAI>
+    <GoiYSanPham>DT001, DT003</GoiYSanPham>
+    <ThoiGian>2026-12-17 10:45</ThoiGian>
+  </LichSuChatbot>
+  <LichSuChatbot>
+    <MaChat>CHAT003</MaChat>
+    <KhachHang>Khách Web UTE</KhachHang>
+    <CauHoi>Tư vấn điện thoại dưới 18 triệu chụp ảnh đẹp pin trâu</CauHoi>
+    <PhanHoiAI>Dựa trên nhu cầu **ngân sách khoảng 18 triệu, camera nhiếp ảnh sắc nét, pin khủng sạc nhanh** của bạn, AI gợi ý 3 mẫu điện thoại phù hợp nhất từ kho `DienThoai.xml`:
+ 1. **Xiaomi 14T Pro 5G 512GB** — Giá: **16,990,000 đ** (Dimensity 9300+, RAM 12GB/512GB, Pin 5000 mAh).
+ 2. **Vivo V40 5G ZEISS** — Giá: **12,990,000 đ** (Snapdragon 7 Gen 3, RAM 12GB/256GB, Pin 5500 mAh).
+ 3. **Realme 13 Pro+ 5G** — Giá: **11,490,000 đ** (Snapdragon 7s Gen 2, RAM 12GB/256GB, Pin 5200 mAh).
+ Bạn có thể bấm chọn sản phẩm gợi ý ngay bên dưới để xem chi tiết cấu hình hoặc đặt mua trực tuyến!</PhanHoiAI>
+    <GoiYSanPham>DT005, DT007, DT010</GoiYSanPham>
+    <ThoiGian>2026-12-17 16:46</ThoiGian>
+  </LichSuChatbot>
+</NewDataSet>
