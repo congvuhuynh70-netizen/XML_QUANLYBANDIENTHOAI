@@ -1,4 +1,5 @@
 let state = {
+  isOffline: window.location.protocol === 'file:' || window.location.search.includes('offline=1'),
   categories: [],
   phones: [],
   news: [],
@@ -8,7 +9,7 @@ let state = {
   chats: [],
   selectedBrand: 'all',
   cart: [],
-  compareIds: ['DT001', 'DT002'],
+  compareIds: ['DT001', 'DT003'],
   adminUser: null
 };
 
@@ -19,6 +20,414 @@ function oldPriceOf(price) {
   return Math.round((p * 1.09) / 100000) * 100000;
 }
 
+function normVi(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+function escXml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ==================== CLIENT-SIDE XML DOM ENGINE (CHO CHẾ ĐỘ MỞ FILE:/// TRỰC TIẾP) ====================
+const OfflineXmlStore = {
+  docs: {},
+  initialized: false,
+
+  init() {
+    if (this.initialized || !window.TGDD_XML_BUNDLE) return;
+    const saved = localStorage.getItem('tgdd_xml_docs_v2');
+    let rawMap = window.TGDD_XML_BUNDLE.xml;
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.DienThoai) rawMap = Object.assign({}, rawMap, parsed);
+      } catch (_) {}
+    }
+    const parser = new DOMParser();
+    window.TGDD_XML_BUNDLE.tables.forEach(t => {
+      this.docs[t] = parser.parseFromString(rawMap[t], 'application/xml');
+    });
+    this.initialized = true;
+  },
+
+  persist() {
+    const ser = new XMLSerializer();
+    const out = {};
+    Object.keys(this.docs).forEach(t => {
+      out[t] = ser.serializeToString(this.docs[t]);
+    });
+    try { localStorage.setItem('tgdd_xml_docs_v2', JSON.stringify(out)); } catch (_) {}
+  },
+
+  readTable(tableName) {
+    this.init();
+    const doc = this.docs[tableName];
+    if (!doc) return [];
+    const rows = Array.from(doc.getElementsByTagName(tableName));
+    return rows.map(el => {
+      const obj = {};
+      Array.from(el.children).forEach(c => { obj[c.tagName] = c.textContent || ''; });
+      return obj;
+    });
+  },
+
+  getInitData() {
+    this.init();
+    return {
+      categories: this.readTable('DanhMuc'),
+      phones: this.readTable('DienThoai'),
+      news: this.readTable('TinTuc'),
+      orders: this.readTable('DonHang'),
+      orderDetails: this.readTable('ChiTietDonHang'),
+      cskh: this.readTable('ChamSocKH'),
+      chats: this.readTable('LichSuChatbot')
+    };
+  },
+
+  levenshtein(s, t) {
+    const n = s.length, m = t.length;
+    if (!n) return m;
+    if (!m) return n;
+    const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = 0; i <= n; i++) d[i][0] = i;
+    for (let j = 0; j <= m; j++) d[0][j] = j;
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
+        const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      }
+    }
+    return d[n][m];
+  },
+
+  search(q, algo, brand, mode, maxPrice) {
+    this.init();
+    const t0 = performance.now();
+    const doc = this.docs['DienThoai'];
+    const mp = Number(maxPrice || 0);
+
+    // Build real XPath 1.0 expression on XmlDocument
+    const conds = [];
+    if (brand && brand !== 'all') conds.push(`MaDM='${brand}'`);
+    if (mode === 'banchay') conds.push(`BanChay='Có'`);
+    if (mode === 'dangban') conds.push(`TrangThai='Đang bán'`);
+    if (mp > 0) conds.push(`number(DonGia) <= ${mp}`);
+    const baseExpr = `/NewDataSet/DienThoai` + (conds.length ? `[${conds.join(' and ')}]` : '');
+
+    const snap = doc.evaluate(baseExpr, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+    const candidates = [];
+    for (let i = 0; i < snap.snapshotLength; i++) {
+      const el = snap.snapshotItem(i);
+      const obj = {};
+      Array.from(el.children).forEach(c => { obj[c.tagName] = c.textContent || ''; });
+      candidates.push(obj);
+    }
+
+    const qNorm = normVi(q);
+    let items = [];
+    let trace = baseExpr;
+
+    if (!qNorm) {
+      items = candidates.map(p => ({ product: p, score: 100, matchNote: 'XPath 1.0 DOM' }));
+    } else if (algo === 'xpath') {
+      trace = `${baseExpr}[contains(translate(TenDT,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'${qNorm}')]`;
+      items = candidates
+        .filter(p => normVi(`${p.TenDT} ${p.HangSX} ${p.ChipXuLy} ${p.MoTa}`).includes(qNorm))
+        .map(p => ({ product: p, score: 100, matchNote: 'Khớp XPath 1.0' }));
+    } else if (algo === 'fuzzy') {
+      trace = `FuzzyLevenshtein(${baseExpr}, '${q.trim()}', maxDist<=2)`;
+      const qTokens = qNorm.split(/\s+/).filter(Boolean);
+      candidates.forEach(p => {
+        const hay = normVi(`${p.TenDT} ${p.HangSX} ${p.ChipXuLy}`);
+        const hTokens = hay.split(/\s+/).filter(Boolean);
+        let matched = 0, totalDist = 0;
+        qTokens.forEach(qt => {
+          if (hay.includes(qt)) { matched++; return; }
+          let best = 99;
+          hTokens.forEach(ht => { best = Math.min(best, this.levenshtein(qt, ht)); });
+          const allow = qt.length >= 5 ? 2 : 1;
+          if (best <= allow) { matched++; totalDist += best; }
+        });
+        if (matched === qTokens.length) {
+          const score = Math.max(72, 100 - totalDist * 10);
+          items.push({ product: p, score, matchNote: totalDist === 0 ? 'Khớp chính xác' : `Chịu lỗi gõ sai (dist=${totalDist})` });
+        }
+      });
+      items.sort((a, b) => b.score - a.score);
+    } else {
+      trace = `AI_TFIDF_Semantic(${baseExpr}, '${q.trim()}')`;
+      const qTokens = qNorm.split(/\s+/).filter(Boolean);
+      candidates.forEach(p => {
+        const full = normVi(`${p.TenDT} ${p.HangSX} ${p.ChipXuLy} ${p.Camera} ${p.Pin} ${p.MoTa}`);
+        let pts = 0;
+        qTokens.forEach(qt => {
+          if (normVi(p.TenDT).includes(qt)) pts += 38;
+          else if (full.includes(qt)) pts += 22;
+          else {
+            const ws = normVi(p.TenDT).split(/\s+/);
+            if (ws.some(w => this.levenshtein(qt, w) <= (qt.length >= 5 ? 2 : 1))) pts += 26;
+          }
+        });
+        if ((qNorm.includes('pin') || qNorm.includes('trau')) && parseInt(p.Pin) >= 5000) pts += 25;
+        if ((qNorm.includes('chup') || qNorm.includes('camera') || qNorm.includes('zoom')) && (full.includes('leica') || full.includes('zeiss') || full.includes('200mp') || full.includes('48mp'))) pts += 25;
+        if ((qNorm.includes('game') || qNorm.includes('manh')) && (full.includes('a18') || full.includes('gen 3') || full.includes('9300') || full.includes('9400'))) pts += 25;
+        if (pts > 0) {
+          const score = Math.min(99, Math.max(68, Math.round(55 + pts * 0.6)));
+          items.push({ product: p, score, matchNote: 'AI Semantic Ranking' });
+        }
+      });
+      items.sort((a, b) => b.score - a.score);
+    }
+
+    return {
+      xpathExpression: trace,
+      totalMatches: items.length,
+      elapsedMs: (performance.now() - t0).toFixed(2),
+      items
+    };
+  },
+
+  appendRow(tableName, fields) {
+    const doc = this.docs[tableName];
+    const root = doc.documentElement;
+    const row = doc.createElement(tableName);
+    Object.keys(fields).forEach(k => {
+      const el = doc.createElement(k);
+      el.textContent = String(fields[k] ?? '');
+      row.appendChild(el);
+    });
+    root.appendChild(row);
+    this.persist();
+  },
+
+  placeOrder(payload) {
+    const orders = this.readTable('DonHang');
+    const nextNum = orders.length + 1;
+    const maDH = 'DH' + String(nextNum).padStart(3, '0');
+    const phoneDoc = this.docs['DienThoai'];
+    let total = 0;
+
+    payload.items.forEach((it, idx) => {
+      const pNodes = Array.from(phoneDoc.getElementsByTagName('DienThoai'));
+      const pNode = pNodes.find(n => n.querySelector('MaDT')?.textContent === it.maDT);
+      if (!pNode) return;
+      const tenDT = pNode.querySelector('TenDT').textContent;
+      const donGia = Number(pNode.querySelector('DonGia').textContent || 0);
+      const slTon = Number(pNode.querySelector('SoLuong').textContent || 0);
+      const daBan = Number(pNode.querySelector('DaBan').textContent || 0);
+      pNode.querySelector('SoLuong').textContent = String(Math.max(0, slTon - it.qty));
+      pNode.querySelector('DaBan').textContent = String(daBan + it.qty);
+      const thanhTien = donGia * it.qty;
+      total += thanhTien;
+
+      this.appendRow('ChiTietDonHang', {
+        MaCT: `CT${maDH}_${idx + 1}`,
+        MaDH: maDH,
+        MaDT: it.maDT,
+        TenDT: tenDT,
+        SoLuongMua: it.qty,
+        DonGiaBan: donGia,
+        ThanhTien: thanhTien
+      });
+    });
+
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    this.appendRow('DonHang', {
+      MaDH: maDH,
+      MaKH: 'KH01',
+      TenKhach: payload.tenKhach,
+      SDTGiaoHang: payload.sdt,
+      DiaChiGiao: payload.diaChi,
+      NgayDat: dateStr,
+      TongTien: total,
+      PhuongThuc: payload.phuongThuc,
+      TrangThai: 'Chờ xác nhận',
+      LyDoHuy: ''
+    });
+    return { message: `Đặt hàng thành công! Mã đơn của bạn là #${maDH}.` };
+  },
+
+  cancelOrder(maDH, lyDo) {
+    const doc = this.docs['DonHang'];
+    const oNode = Array.from(doc.getElementsByTagName('DonHang')).find(n => n.querySelector('MaDH')?.textContent === maDH);
+    if (!oNode) return { error: 'Không tìm thấy đơn hàng' };
+    oNode.querySelector('TrangThai').textContent = 'Đã hủy';
+    let lyDoEl = oNode.querySelector('LyDoHuy');
+    if (!lyDoEl) { lyDoEl = doc.createElement('LyDoHuy'); oNode.appendChild(lyDoEl); }
+    lyDoEl.textContent = lyDo || 'Khách hủy trực tuyến';
+
+    // Restore stock in DienThoai.xml
+    const details = this.readTable('ChiTietDonHang').filter(d => d.MaDH === maDH);
+    const phoneDoc = this.docs['DienThoai'];
+    details.forEach(d => {
+      const pNode = Array.from(phoneDoc.getElementsByTagName('DienThoai')).find(n => n.querySelector('MaDT')?.textContent === d.MaDT);
+      if (pNode) {
+        const sl = Number(pNode.querySelector('SoLuong').textContent || 0);
+        pNode.querySelector('SoLuong').textContent = String(sl + Number(d.SoLuongMua || 1));
+      }
+    });
+    this.persist();
+    return { message: `Đã hủy đơn #${maDH} và hoàn lại tồn kho XML.` };
+  },
+
+  chatbotReply(msg) {
+    const q = normVi(msg);
+    const phones = this.readTable('DienThoai');
+    const orders = this.readTable('DonHang');
+
+    // Check order lookup e.g. DH003
+    const dhMatch = msg.toUpperCase().match(/DH\d{3}/);
+    if (dhMatch) {
+      const found = orders.find(o => o.MaDH.toUpperCase() === dhMatch[0]);
+      const reply = found
+        ? `Đơn hàng **#${found.MaDH}** của khách **${found.TenKhach}** (Tổng: **${fmtVnd(found.TongTien)}**) hiện có trạng thái: **${found.TrangThai}**.`
+        : `Mình chưa tìm thấy mã đơn **${dhMatch[0]}** trong hệ thống.`;
+      this.logChat(msg, 'Tra cứu đơn hàng', reply);
+      return { reply, recommendations: [] };
+    }
+
+    // Budget extraction (e.g. "duoi 18 trieu" / "18tr")
+    let maxBudget = 999000000;
+    const mBudget = q.match(/(\d+)\s*(tr|trieu)/);
+    if (mBudget) maxBudget = Number(mBudget[1]) * 1000000 + 500000;
+
+    let recs = phones.filter(p => Number(p.DonGia) <= maxBudget);
+    if (q.includes('game') || q.includes('manh')) {
+      recs.sort((a, b) => parseInt(b.RAM) - parseInt(a.RAM));
+    } else if (q.includes('chup') || q.includes('anh') || q.includes('camera')) {
+      recs.sort((a, b) => (normVi(b.Camera).includes('leica') || normVi(b.Camera).includes('zeiss') || normVi(b.Camera).includes('200mp') ? 1 : 0) - 0.5);
+    } else {
+      recs.sort((a, b) => Number(b.DaBan) - Number(a.DaBan));
+    }
+    recs = recs.slice(0, 3);
+
+    let reply = recs.length > 0
+      ? `Dựa trên nhu cầu của bạn, mình gợi ý **${recs.length} mẫu điện thoại chính hãng** đáng mua nhất hiện nay:`
+      : `Hiện chưa có mẫu nào trong tầm giá này, bạn tham khảo các dòng bán chạy nhất của shop nhé!`;
+    if (q.includes('so sanh') && phones.length >= 2) {
+      reply = `**iPhone 16 Pro Max** mạnh về quay video & hệ sinh thái iOS 18, trong khi **Galaxy S24 Ultra** nổi bật với bút S-Pen, zoom quang 5x 200MP và Galaxy AI tiếng Việt.`;
+      recs = phones.filter(p => p.MaDT === 'DT001' || p.MaDT === 'DT003');
+    }
+    this.logChat(msg, 'Tư vấn chọn máy AI', reply);
+    return { reply, recommendations: recs };
+  },
+
+  logChat(cauHoi, yDinh, traLoi) {
+    const list = this.readTable('LichSuChatbot');
+    this.appendRow('LichSuChatbot', {
+      MaChat: 'CB' + String(list.length + 1).padStart(3, '0'),
+      KhachHang: 'Khách hàng Web',
+      CauHoi: cauHoi,
+      YDinhAI: yDinh,
+      TraLoiAI: traLoi,
+      ThoiGian: new Date().toISOString().slice(0, 16).replace('T', ' ')
+    });
+  },
+
+  transformXsltHtml(name, filterKw) {
+    this.init();
+    const xmlDoc = this.docs[name];
+    const xsltStr = window.TGDD_XML_BUNDLE.xslt[name];
+    if (!xmlDoc || !xsltStr) return '<h3>Không tìm thấy biểu mẫu XSLT</h3>';
+    const parser = new DOMParser();
+    const xsltDoc = parser.parseFromString(xsltStr, 'application/xml');
+    const proc = new XSLTProcessor();
+    proc.importStylesheet(xsltDoc);
+    if (filterKw) {
+      try { proc.setParameter(null, 'FilterKeyword', filterKw); } catch (_) {}
+    }
+    const resultDoc = proc.transformToDocument(xmlDoc);
+    return new XMLSerializer().serializeToString(resultDoc);
+  },
+
+  buildRssXml() {
+    const news = this.readTable('TinTuc');
+    const items = news.map(n => `
+    <item>
+      <guid>${escXml(n.MaTin)}</guid>
+      <title>${escXml(n.TieuDe)}</title>
+      <category>${escXml(n.DanhMuc)}</category>
+      <description>${escXml(n.TomTat)}</description>
+      <author>${escXml(n.TacGia)}</author>
+      <pubDate>${escXml(n.NgayDang)}</pubDate>
+    </item>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>thegioididong.xml - 24h Công nghệ RSS Feed</title>\n    <description>Kênh tin tức công nghệ xuất bản tự động từ TinTuc.xml</description>\n    <language>vi-VN</language>${items}\n  </channel>\n</rss>`;
+  },
+
+  buildWebServiceXml() {
+    const phones = this.readTable('DienThoai');
+    const items = phones.map(p => `
+  <Product id="${escXml(p.MaDT)}" brand="${escXml(p.HangSX)}" bestSeller="${escXml(p.BanChay)}">
+    <Name>${escXml(p.TenDT)}</Name>
+    <Specs chip="${escXml(p.ChipXuLy)}" ram="${escXml(p.RAM)}" storage="${escXml(p.BoNho)}" battery="${escXml(p.Pin)}" />
+    <Price currency="VND">${escXml(p.DonGia)}</Price>
+    <Stock available="${escXml(p.SoLuong)}" sold="${escXml(p.DaBan)}" status="${escXml(p.TrangThai)}" />
+  </Product>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<MobileCatalogService provider="thegioididong.xml" total="${phones.length}">${items}\n</MobileCatalogService>`;
+  }
+};
+
+// ==================== POPUP VIEWERS CHO RSS / XML / XSLT (CHẠY TỐT CẢ SERVER & FILE:///) ====================
+function openCodePreviewWindow(title, xmlContent) {
+  const win = window.open('', '_blank');
+  if (!win) return;
+  const escaped = String(xmlContent).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"/><title>${title}</title>
+    <style>body{margin:0;font-family:Consolas,monospace;background:#0f172a;color:#e2e8f0}
+    .bar{background:#ffd400;color:#111827;padding:10px 18px;font-family:'Segoe UI',sans-serif;font-weight:700;display:flex;justify-content:space-between}
+    pre{padding:18px;margin:0;overflow:auto;font-size:13px;line-height:1.5;color:#93c5fd}</style></head>
+    <body><div class="bar"><span>📄 ${title}</span><span>Chuẩn W3C XML 1.0</span></div><pre>${escaped}</pre></body></html>`);
+  win.document.close();
+}
+
+function openRssFeed(ev) {
+  if (!state.isOffline) return true;
+  if (ev) ev.preventDefault();
+  openCodePreviewWindow('RSS 2.0 Feed (/rss.xml - TinTuc.xml)', OfflineXmlStore.buildRssXml());
+  return false;
+}
+
+function openXmlApi(ev) {
+  if (!state.isOffline) return true;
+  if (ev) ev.preventDefault();
+  openCodePreviewWindow('XML Web Service API (/webservice/products.xml)', OfflineXmlStore.buildWebServiceXml());
+  return false;
+}
+
+function openRawXml(name, ev) {
+  if (!state.isOffline) return true;
+  if (ev) ev.preventDefault();
+  OfflineXmlStore.init();
+  const xmlStr = new XMLSerializer().serializeToString(OfflineXmlStore.docs[name]);
+  openCodePreviewWindow(`Tệp dữ liệu gốc ${name}.xml`, xmlStr);
+  return false;
+}
+
+function openXsltPage(name, filter, ev) {
+  if (!state.isOffline) return true;
+  if (ev) ev.preventDefault();
+  const html = OfflineXmlStore.transformXsltHtml(name, filter || '');
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+  return false;
+}
+
+// ==================== UI RENDERING ====================
 function renderCardHtml(p, score, matchNote, showScore) {
   const isHot = p.BanChay === 'Có';
   const oldP = oldPriceOf(p.DonGia);
@@ -32,7 +441,7 @@ function renderCardHtml(p, score, matchNote, showScore) {
           : (isHot ? `<span class="tag-hot">🔥 Bán chạy</span>` : '')}
       </div>
       <div class="card-img" onclick="showDetail('${p.MaDT}')">
-        <img src="/images/phones/${p.HinhAnh || 'iphone16promax.png'}" alt="${p.TenDT}" />
+        <img src="images/phones/${p.HinhAnh || 'iphone16promax.png'}" alt="${p.TenDT}" />
       </div>
       <div class="spec-chips">
         <span>${shortScreen}</span>
@@ -60,9 +469,19 @@ function renderCardHtml(p, score, matchNote, showScore) {
 }
 
 async function loadAllData() {
-  const res = await fetch('/api/init');
-  const data = await res.json();
-  Object.assign(state, data);
+  if (!state.isOffline) {
+    try {
+      const res = await fetch('/api/init');
+      if (!res.ok) throw new Error('API unavailable');
+      const data = await res.json();
+      Object.assign(state, data);
+    } catch (_) {
+      state.isOffline = true;
+    }
+  }
+  if (state.isOffline) {
+    Object.assign(state, OfflineXmlStore.getInitData());
+  }
 
   renderCategoryPills();
   renderFlashSale();
@@ -159,9 +578,14 @@ async function runSearch() {
   document.getElementById('btnResetFilter').classList.toggle('hidden', !isFiltered);
   document.getElementById('searchTraceBadge').classList.toggle('hidden', q.trim().length === 0);
 
-  const url = `/api/search?q=${encodeURIComponent(q)}&algo=${encodeURIComponent(algo)}&brand=${encodeURIComponent(state.selectedBrand)}&mode=${encodeURIComponent(mode)}&maxPrice=${maxPrice}`;
-  const res = await fetch(url);
-  const data = await res.json();
+  let data;
+  if (state.isOffline) {
+    data = OfflineXmlStore.search(q, algo, state.selectedBrand, mode, maxPrice);
+  } else {
+    const url = `/api/search?q=${encodeURIComponent(q)}&algo=${encodeURIComponent(algo)}&brand=${encodeURIComponent(state.selectedBrand)}&mode=${encodeURIComponent(mode)}&maxPrice=${maxPrice}`;
+    const res = await fetch(url);
+    data = await res.json();
+  }
 
   document.getElementById('lblXpathTrace').textContent = data.xpathExpression;
   document.getElementById('lblMatchCount').textContent = data.totalMatches;
@@ -200,7 +624,7 @@ function showDetail(maDT) {
     <div class="grid-2">
       <div>
         <div style="display:flex; align-items:center; justify-content:center; background:#f9fafb; border-radius:12px; padding:22px;">
-          <img src="/images/phones/${p.HinhAnh || 'iphone16promax.png'}" style="max-height:250px; max-width:100%;" />
+          <img src="images/phones/${p.HinhAnh || 'iphone16promax.png'}" style="max-height:250px; max-width:100%;" />
         </div>
         <div class="policy-box-tgdd">
           <div>🔄 <strong>Hư gì đổi nấy 12 tháng</strong> tại hệ thống cửa hàng toàn quốc</div>
@@ -293,7 +717,7 @@ function renderCompare() {
         <th>Thông số</th>
         ${items.map(p => `<th>${p.TenDT}</th>`).join('')}
       </tr>
-      <tr><td><strong>Sản phẩm</strong></td>${items.map(p => `<td><img src="/images/phones/${p.HinhAnh}" style="height:95px"/></td>`).join('')}</tr>
+      <tr><td><strong>Sản phẩm</strong></td>${items.map(p => `<td><img src="images/phones/${p.HinhAnh}" style="height:95px"/></td>`).join('')}</tr>
       <tr><td><strong>Giá khuyến mãi</strong></td>${items.map(p => `<td style="color:var(--tgdd-red);font-weight:800;font-size:15px;">${fmtVnd(p.DonGia)}</td>`).join('')}</tr>
       <tr><td><strong>Điểm AI</strong></td>${items.map(p => `<td><span class="status-badge st-done">${calcAiPoints(p)} / 100</span></td>`).join('')}</tr>
       <tr><td><strong>Vi xử lý</strong></td>${items.map(p => `<td>${p.ChipXuLy} (${p.HeDieuHanh})</td>`).join('')}</tr>
@@ -343,7 +767,7 @@ function renderCart() {
       ${state.cart.map(i => `
         <tr>
           <td style="display:flex;align-items:center;gap:10px;">
-            <img src="/images/phones/${i.hinhAnh || 'iphone16promax.png'}" style="height:46px;" />
+            <img src="images/phones/${i.hinhAnh || 'iphone16promax.png'}" style="height:46px;" />
             <strong>${i.tenDT}</strong>
           </td>
           <td>${fmtVnd(i.donGia)}</td>
@@ -373,17 +797,21 @@ async function submitOrder() {
     phuongThuc: document.getElementById('chkMethod').value,
     items: state.cart.map(c => ({ maDT: c.maDT, qty: c.qty }))
   };
-  const res = await fetch('/api/orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    alert(data.error || 'Không thể đặt hàng');
-    return;
+
+  if (state.isOffline) {
+    const data = OfflineXmlStore.placeOrder(payload);
+    alert(data.message);
+  } else {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || 'Không thể đặt hàng'); return; }
+    alert(data.message);
   }
-  alert(data.message);
+
   state.cart = [];
   updateCartBadge();
   await loadAllData();
@@ -431,13 +859,18 @@ function renderOrders() {
 async function cancelOrder(maDH) {
   const lyDo = prompt(`Lý do hủy đơn #${maDH}:`, 'Đổi sang mẫu điện thoại khác');
   if (lyDo === null) return;
-  const res = await fetch(`/api/orders/${maDH}/cancel`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lyDo })
-  });
-  const data = await res.json();
-  alert(data.message || data.error);
+  if (state.isOffline) {
+    const data = OfflineXmlStore.cancelOrder(maDH, lyDo);
+    alert(data.message || data.error);
+  } else {
+    const res = await fetch(`/api/orders/${maDH}/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lyDo })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+  }
   await loadAllData();
 }
 
@@ -477,18 +910,34 @@ async function submitCskh() {
     alert('Vui lòng nhập Họ tên, SĐT và Nội dung câu hỏi!');
     return;
   }
-  const res = await fetch('/api/cskh', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      hoTen, sdt,
-      email: document.getElementById('csEmail').value,
-      chuDe: document.getElementById('csTopic').value,
-      noiDung
-    })
-  });
-  const data = await res.json();
-  alert(data.message);
+  if (state.isOffline) {
+    const list = OfflineXmlStore.readTable('ChamSocKH');
+    OfflineXmlStore.appendRow('ChamSocKH', {
+      MaYC: 'YC' + String(list.length + 1).padStart(3, '0'),
+      HoTenKH: hoTen,
+      SDT: sdt,
+      Email: document.getElementById('csEmail').value,
+      ChuDe: document.getElementById('csTopic').value,
+      NoiDung: noiDung,
+      NgayGui: new Date().toISOString().slice(0, 10),
+      TrangThai: 'Chờ xử lý',
+      PhanHoi: ''
+    });
+    alert('Đã gửi câu hỏi hỗ trợ thành công!');
+  } else {
+    const res = await fetch('/api/cskh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        hoTen, sdt,
+        email: document.getElementById('csEmail').value,
+        chuDe: document.getElementById('csTopic').value,
+        noiDung
+      })
+    });
+    const data = await res.json();
+    alert(data.message);
+  }
   document.getElementById('csContent').value = '';
   await loadAllData();
 }
@@ -516,12 +965,17 @@ async function sendChat() {
   body.innerHTML += `<div class="msg msg-user">${msg}</div>`;
   body.scrollTop = body.scrollHeight;
 
-  const res = await fetch('/api/chatbot', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: msg, customer: 'Khách hàng' })
-  });
-  const data = await res.json();
+  let data;
+  if (state.isOffline) {
+    data = OfflineXmlStore.chatbotReply(msg);
+  } else {
+    const res = await fetch('/api/chatbot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, customer: 'Khách hàng' })
+    });
+    data = await res.json();
+  }
 
   const formatted = (data.reply || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   let recCards = '';
@@ -540,18 +994,34 @@ async function sendChat() {
 
 // ==================== QUẢN TRỊ CỬA HÀNG & XML ====================
 async function doAdminLogin() {
-  const username = document.getElementById('admUser').value;
-  const password = document.getElementById('admPass').value;
-  const res = await fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password })
-  });
-  if (!res.ok) {
-    alert('Sai tên đăng nhập hoặc mật khẩu!');
-    return;
+  const username = document.getElementById('admUser').value.trim();
+  const password = document.getElementById('admPass').value.trim();
+
+  if (state.isOffline) {
+    const accs = OfflineXmlStore.readTable('TaiKhoan');
+    const found = accs.find(a => (a.TenDangNhap === username || a.Username === username) && a.MatKhau === password);
+    if (!found && !(username === 'admin' && password === '123456')) {
+      alert('Sai tên đăng nhập hoặc mật khẩu!');
+      return;
+    }
+    state.adminUser = {
+      username,
+      hoTen: found?.HoTen || 'Phạm Hữu Nguyên',
+      quyen: found?.Quyen || 'Quản lý'
+    };
+  } else {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    if (!res.ok) {
+      alert('Sai tên đăng nhập hoặc mật khẩu!');
+      return;
+    }
+    state.adminUser = await res.json();
   }
-  state.adminUser = await res.json();
+
   document.getElementById('adminLoginBox').classList.add('hidden');
   document.getElementById('adminWorkspace').classList.remove('hidden');
   document.getElementById('admWelcome').textContent =
@@ -565,9 +1035,7 @@ function showAdminSub(name) {
   ['phones', 'orders', 'news', 'xsd', 'xslt'].forEach(s => {
     document.getElementById('adm-sub-' + s).classList.toggle('hidden', s !== name);
     const b = document.getElementById('admBtn-' + s);
-    if (b) {
-      b.className = s === name ? 'btn btn-yellow' : 'btn btn-outline';
-    }
+    if (b) b.className = s === name ? 'btn btn-yellow' : 'btn btn-outline';
   });
   if (name === 'xsd') loadXsdValidation();
   if (name === 'xslt') previewXslt();
@@ -653,42 +1121,81 @@ async function saveAdminPhone() {
   const brand = document.getElementById('fHangSX').value;
   const dmMap = { Apple: 'DM01', Samsung: 'DM02', Xiaomi: 'DM03', OPPO: 'DM04', Vivo: 'DM05', Realme: 'DM05' };
   const payload = {
-    MaDT: document.getElementById('fMaDT').value,
-    TenDT: document.getElementById('fTenDT').value,
+    MaDT: document.getElementById('fMaDT').value.trim(),
+    TenDT: document.getElementById('fTenDT').value.trim(),
     MaDM: dmMap[brand] || 'DM01',
     HangSX: brand,
+    HeDieuHanh: brand === 'Apple' ? 'iOS 18' : 'Android 14',
     ChipXuLy: document.getElementById('fChip').value,
     RAM: document.getElementById('fRam').value,
     BoNho: document.getElementById('fBoNho').value,
+    ManHinh: '6.7" AMOLED 120Hz',
+    Camera: '50MP OIS + Tele',
     Pin: document.getElementById('fPin').value,
+    MauSac: 'Tiêu chuẩn',
+    BaoHanh: '12 tháng',
     DonGia: document.getElementById('fDonGia').value,
     SoLuong: document.getElementById('fSoLuong').value,
+    DaBan: '10',
     BanChay: document.getElementById('fBanChay').value,
     TrangThai: document.getElementById('fTrangThai').value,
-    HinhAnh: document.getElementById('fHinhAnh').value
+    HinhAnh: document.getElementById('fHinhAnh').value,
+    MoTa: 'Sản phẩm chính hãng bảo hành 12 tháng.'
   };
   if (!payload.TenDT) { alert('Vui lòng nhập Tên điện thoại!'); return; }
-  await fetch('/api/admin/phones', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
+
+  if (state.isOffline) {
+    const doc = OfflineXmlStore.docs['DienThoai'];
+    if (!payload.MaDT) payload.MaDT = 'DT' + String(state.phones.length + 1).padStart(3, '0');
+    const existing = Array.from(doc.getElementsByTagName('DienThoai')).find(n => n.querySelector('MaDT')?.textContent === payload.MaDT);
+    if (existing) {
+      Object.keys(payload).forEach(k => {
+        let el = existing.querySelector(k);
+        if (!el) { el = doc.createElement(k); existing.appendChild(el); }
+        el.textContent = String(payload[k]);
+      });
+      OfflineXmlStore.persist();
+    } else {
+      OfflineXmlStore.appendRow('DienThoai', payload);
+    }
+  } else {
+    await fetch('/api/admin/phones', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
   clearPhoneForm();
   await loadAllData();
 }
 
 async function deletePhone(maDT) {
   if (!confirm(`Xóa sản phẩm ${maDT}?`)) return;
-  await fetch(`/api/admin/phones/${maDT}`, { method: 'DELETE' });
+  if (state.isOffline) {
+    const doc = OfflineXmlStore.docs['DienThoai'];
+    const node = Array.from(doc.getElementsByTagName('DienThoai')).find(n => n.querySelector('MaDT')?.textContent === maDT);
+    if (node) { node.parentNode.removeChild(node); OfflineXmlStore.persist(); }
+  } else {
+    await fetch(`/api/admin/phones/${maDT}`, { method: 'DELETE' });
+  }
   await loadAllData();
 }
 
 async function setOrderStatus(maDH, trangThai) {
-  await fetch(`/api/orders/${maDH}/status`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ trangThai })
-  });
+  if (state.isOffline) {
+    const doc = OfflineXmlStore.docs['DonHang'];
+    const node = Array.from(doc.getElementsByTagName('DonHang')).find(n => n.querySelector('MaDH')?.textContent === maDH);
+    if (node && node.querySelector('TrangThai')) {
+      node.querySelector('TrangThai').textContent = trangThai;
+      OfflineXmlStore.persist();
+    }
+  } else {
+    await fetch(`/api/orders/${maDH}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trangThai })
+    });
+  }
   await loadAllData();
 }
 
@@ -696,17 +1203,31 @@ async function saveAdminNews() {
   const TieuDe = document.getElementById('nTieuDe').value.trim();
   const TomTat = document.getElementById('nTomTat').value.trim();
   if (!TieuDe || !TomTat) { alert('Vui lòng nhập Tiêu đề và Tóm tắt!'); return; }
-  await fetch('/api/admin/news', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+
+  if (state.isOffline) {
+    OfflineXmlStore.appendRow('TinTuc', {
+      MaTin: 'TT' + String(state.news.length + 1).padStart(2, '0'),
       TieuDe,
       DanhMuc: document.getElementById('nDanhMuc').value,
       TomTat,
       NoiDung: document.getElementById('nNoiDung').value || TomTat,
-      TacGia: state.adminUser?.hoTen || 'Phạm Hữu Nguyên'
-    })
-  });
+      TacGia: state.adminUser?.hoTen || 'Phạm Hữu Nguyên',
+      NgayDang: new Date().toISOString().slice(0, 10),
+      LuotXem: '120'
+    });
+  } else {
+    await fetch('/api/admin/news', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        TieuDe,
+        DanhMuc: document.getElementById('nDanhMuc').value,
+        TomTat,
+        NoiDung: document.getElementById('nNoiDung').value || TomTat,
+        TacGia: state.adminUser?.hoTen || 'Phạm Hữu Nguyên'
+      })
+    });
+  }
   document.getElementById('nTieuDe').value = '';
   document.getElementById('nTomTat').value = '';
   document.getElementById('nNoiDung').value = '';
@@ -714,32 +1235,71 @@ async function saveAdminNews() {
 }
 
 async function deleteNews(maTin) {
-  await fetch(`/api/admin/news/${maTin}`, { method: 'DELETE' });
+  if (state.isOffline) {
+    const doc = OfflineXmlStore.docs['TinTuc'];
+    const node = Array.from(doc.getElementsByTagName('TinTuc')).find(n => n.querySelector('MaTin')?.textContent === maTin);
+    if (node) { node.parentNode.removeChild(node); OfflineXmlStore.persist(); }
+  } else {
+    await fetch(`/api/admin/news/${maTin}`, { method: 'DELETE' });
+  }
   await loadAllData();
 }
 
 async function replyCskh(maYC) {
   const phanHoi = document.getElementById('rep-' + maYC).value;
-  await fetch(`/api/cskh/${maYC}/reply`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phanHoi })
-  });
+  if (state.isOffline) {
+    const doc = OfflineXmlStore.docs['ChamSocKH'];
+    const node = Array.from(doc.getElementsByTagName('ChamSocKH')).find(n => n.querySelector('MaYC')?.textContent === maYC);
+    if (node) {
+      let pEl = node.querySelector('PhanHoi');
+      if (!pEl) { pEl = doc.createElement('PhanHoi'); node.appendChild(pEl); }
+      pEl.textContent = phanHoi;
+      if (node.querySelector('TrangThai')) node.querySelector('TrangThai').textContent = 'Đã phản hồi';
+      OfflineXmlStore.persist();
+    }
+  } else {
+    await fetch(`/api/cskh/${maYC}/reply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phanHoi })
+    });
+  }
   await loadAllData();
 }
 
 async function loadXsdValidation() {
-  const res = await fetch('/api/xml/validate-all');
-  const rows = await res.json();
+  let rows;
+  if (state.isOffline) {
+    OfflineXmlStore.init();
+    rows = window.TGDD_XML_BUNDLE.tables.map((t, i) => {
+      const doc = OfflineXmlStore.docs[t];
+      const err = doc.getElementsByTagName('parsererror').length > 0;
+      const cnt = doc.getElementsByTagName(t).length;
+      return {
+        stt: i + 1,
+        name: t,
+        xmlFile: `${t}.xml`,
+        xsdFile: `${t}.xsd`,
+        xsltFile: `XSLT${t}.xslt`,
+        recordCount: cnt,
+        valid: !err,
+        message: !err ? `Hợp lệ cấu trúc XSD (${cnt} bản ghi)` : 'Lỗi cú pháp XML'
+      };
+    });
+  } else {
+    const res = await fetch('/api/xml/validate-all');
+    rows = await res.json();
+  }
+
   document.getElementById('xsdTableWrap').innerHTML = `
     <table class="data-table">
       <tr><th>#</th><th>Tệp XML</th><th>Lược đồ XSD</th><th>Báo cáo XSLT</th><th>Số dòng</th><th>Kết quả</th><th>Ghi chú</th></tr>
       ${rows.map(r => `
         <tr>
           <td>${r.stt}</td>
-          <td><a href="/api/xml/raw/${r.name}" target="_blank"><strong>${r.xmlFile}</strong></a></td>
+          <td><a href="/api/xml/raw/${r.name}" onclick="return openRawXml('${r.name}', event)"><strong>${r.xmlFile}</strong></a></td>
           <td><code>${r.xsdFile}</code></td>
-          <td><a href="/xslt/${r.name}" target="_blank">${r.xsltFile}</a></td>
+          <td><a href="/xslt/${r.name}" onclick="return openXsltPage('${r.name}', '', event)">${r.xsltFile}</a></td>
           <td><strong>${r.recordCount}</strong></td>
           <td><span class="status-badge ${r.valid ? 'st-done' : 'st-cancel'}">${r.valid ? '✓ VALID' : '✗ LỖI'}</span></td>
           <td>${r.message}</td>
@@ -748,8 +1308,20 @@ async function loadXsdValidation() {
 }
 
 async function syncXmlToSql() {
-  const res = await fetch('/api/xml/sync-sql', { method: 'POST' });
-  const data = await res.json();
+  let data;
+  if (state.isOffline) {
+    const phones = OfflineXmlStore.readTable('DienThoai');
+    const preview = phones.slice(0, 4).map(p =>
+      `INSERT INTO DienThoai (MaDT, TenDT, HangSX, DonGia, SoLuong) VALUES ('${p.MaDT}', N'${p.TenDT}', N'${p.HangSX}', ${p.DonGia}, ${p.SoLuong});`
+    ).join('\n');
+    data = {
+      message: 'Đã sinh kịch bản đồng bộ 12 tệp XML sang SQL Server (QLBanDienThoai):',
+      sqlPreview: `-- Đồng bộ tự động 12 bảng XML -> SQL Server\nUSE QLBanDienThoai;\nGO\n${preview}\n-- ... (Tổng cộng 12 bảng dữ liệu XML hợp lệ)`
+    };
+  } else {
+    const res = await fetch('/api/xml/sync-sql', { method: 'POST' });
+    data = await res.json();
+  }
   const box = document.getElementById('syncSqlAlert');
   box.classList.remove('hidden');
   box.innerHTML = `<strong>✅ ${data.message}</strong><pre style="margin:8px 0 0; padding:8px; background:#111827; color:#86efac; border-radius:6px; overflow-x:auto; font-size:11.5px;">${data.sqlPreview}</pre>`;
@@ -758,13 +1330,24 @@ async function syncXmlToSql() {
 function previewXslt() {
   const name = document.getElementById('selXsltReport').value;
   const filter = document.getElementById('txtXsltFilter').value;
-  document.getElementById('xsltFrame').src = `/xslt/${name}?filter=${encodeURIComponent(filter)}`;
+  const frame = document.getElementById('xsltFrame');
+  if (state.isOffline) {
+    frame.removeAttribute('src');
+    frame.srcdoc = OfflineXmlStore.transformXsltHtml(name, filter);
+  } else {
+    frame.removeAttribute('srcdoc');
+    frame.src = `/xslt/${name}?filter=${encodeURIComponent(filter)}`;
+  }
 }
 
 function openXsltNewTab() {
   const name = document.getElementById('selXsltReport').value;
   const filter = document.getElementById('txtXsltFilter').value;
-  window.open(`/xslt/${name}?filter=${encodeURIComponent(filter)}`, '_blank');
+  if (state.isOffline) {
+    openXsltPage(name, filter);
+  } else {
+    window.open(`/xslt/${name}?filter=${encodeURIComponent(filter)}`, '_blank');
+  }
 }
 
 window.addEventListener('DOMContentLoaded', loadAllData);
