@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <DanhMuc>
+    <MaDM>DM01</MaDM>
+    <TenDM>Apple iPhone</TenDM>
+    <MoTa>Dòng điện thoại cao cấp chạy hệ điều hành iOS bảo mật, mượt mà</MoTa>
+    <XuatXu>Hoa Kỳ</XuatXu>
+  </DanhMuc>
+  <DanhMuc>
+    <MaDM>DM02</MaDM>
+    <TenDM>Samsung Galaxy</TenDM>
+    <MoTa>Hệ sinh thái Galaxy AI tiên phong, màn hình Dynamic AMOLED 2X</MoTa>
+    <XuatXu>Hàn Quốc</XuatXu>
+  </DanhMuc>
+  <DanhMuc>
+    <MaDM>DM03</MaDM>
+    <TenDM>Xiaomi Series</TenDM>
+    <MoTa>Hiệu năng vượt trội tầm giá, camera Leica và sạc siêu nhanh</MoTa>
+    <XuatXu>Trung Quốc</XuatXu>
+  </DanhMuc>
+  <DanhMuc>
+    <MaDM>DM04</MaDM>
+    <TenDM>OPPO Flagship</TenDM>
+    <MoTa>Thiết kế thời thượng, nhiếp ảnh chân dung Hasselblad AI</MoTa>
+    <XuatXu>Trung Quốc</XuatXu>
+  </DanhMuc>
+  <DanhMuc>
+    <MaDM>DM05</MaDM>
+    <TenDM>Vivo &amp; Realme</TenDM>
+    <MoTa>Pin bền bỉ, sạc nhanh SuperVOOC và màn hình 120Hz sắc nét</MoTa>
+    <XuatXu>Trung Quốc</XuatXu>
+  </DanhMuc>
+</NewDataSet>

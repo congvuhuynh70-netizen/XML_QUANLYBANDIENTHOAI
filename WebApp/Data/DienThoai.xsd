@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="NewDataSet">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="DienThoai">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaDT" type="xs:string" minOccurs="1" />
+              <xs:element name="TenDT" type="xs:string" minOccurs="1" />
+              <xs:element name="MaDM" type="xs:string" minOccurs="1" />
+              <xs:element name="HangSX" type="xs:string" minOccurs="1" />
+              <xs:element name="HeDieuHanh" type="xs:string" minOccurs="1" />
+              <xs:element name="ChipXuLy" type="xs:string" minOccurs="1" />
+              <xs:element name="RAM" type="xs:string" minOccurs="1" />
+              <xs:element name="BoNho" type="xs:string" minOccurs="1" />
+              <xs:element name="Pin" type="xs:string" minOccurs="1" />
+              <xs:element name="Camera" type="xs:string" minOccurs="1" />
+              <xs:element name="ManHinh" type="xs:string" minOccurs="1" />
+              <xs:element name="MauSac" type="xs:string" minOccurs="1" />
+              <xs:element name="MaNCC" type="xs:string" minOccurs="1" />
+              <xs:element name="SoLuong" type="xs:int" minOccurs="1" />
+              <xs:element name="DaBan" type="xs:int" minOccurs="1" />
+              <xs:element name="DonGia" type="xs:long" minOccurs="1" />
+              <xs:element name="BaoHanh" type="xs:string" minOccurs="1" />
+              <xs:element name="TrangThai" type="xs:string" minOccurs="1" />
+              <xs:element name="BanChay" type="xs:string" minOccurs="1" />
+              <xs:element name="HinhAnh" type="xs:string" minOccurs="0" />
+              <xs:element name="MoTa" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+    <xs:unique name="PK_DienThoai">
+      <xs:selector xpath="DienThoai" />
+      <xs:field xpath="MaDT" />
+    </xs:unique>
+  </xs:element>
+</xs:schema>

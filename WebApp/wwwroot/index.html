@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>thegioididong • Điện thoại chính hãng, giá tốt, trả góp 0%</title>
+  <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+  <!-- ==================== HEADER CHUẨN THẾ GIỚI DI ĐỘNG ==================== -->
+  <header class="tgdd-header">
+    <div class="tgdd-top">
+      <div class="tgdd-logo" onclick="goHomeStore()">
+        <div class="logo-icon">📱</div>
+        <div class="logo-text">
+          <span class="logo-main">thegioididong</span>
+          <span class="logo-sub">.xml store</span>
+        </div>
+      </div>
+
+      <!-- Thanh tìm kiếm tích hợp ngay trên Header vàng -->
+      <div class="tgdd-search">
+        <input id="txtSearch" type="text" placeholder="Bạn tìm gì... (VD: iPhone 16, S24 Ultra, chụp ảnh đẹp)" oninput="onHeaderSearch()" />
+        <select id="selAlgo" onchange="onHeaderSearch()" title="Chế độ tìm kiếm">
+          <option value="hybrid_ai">✨ AI Thông minh</option>
+          <option value="fuzzy">🔤 Chịu gõ sai</option>
+          <option value="xpath">📄 XPath chuẩn</option>
+        </select>
+        <button class="search-btn" onclick="onHeaderSearch()" title="Tìm kiếm">🔍</button>
+      </div>
+
+      <!-- Cụm nút tiện ích góc phải -->
+      <div class="tgdd-actions">
+        <button class="act-btn" data-tab="orders" onclick="switchTab('orders')">
+          <span>📦</span> Đơn hàng
+        </button>
+        <button class="act-btn cart-btn" data-tab="cart" onclick="switchTab('cart')">
+          <span>🛒</span> Giỏ hàng <b class="badge-count" id="cartCount">0</b>
+        </button>
+        <button class="act-btn" data-tab="admin" onclick="switchTab('admin')">
+          <span>⚙️</span> Quản trị
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh danh mục điều hướng tầng 2 -->
+    <div class="tgdd-subnav">
+      <div class="tgdd-subnav-inner">
+        <div class="subnav-links">
+          <button class="sub-link active" data-tab="store" onclick="goHomeStore()">📱 Điện thoại</button>
+          <button class="sub-link" onclick="quickFilterHot()">🔥 Giá sốc bán chạy</button>
+          <button class="sub-link" data-tab="compare" onclick="switchTab('compare')">⚖️ So sánh (<span id="cmpCount">0</span>)</button>
+          <button class="sub-link" data-tab="news" onclick="switchTab('news')">📰 24h Công nghệ</button>
+          <button class="sub-link" data-tab="cskh" onclick="switchTab('cskh')">🎧 Hỏi đáp &amp; Bảo hành</button>
+          <button class="sub-link" onclick="toggleChatbot(true)">🤖 Tư vấn AI</button>
+        </div>
+        <div class="subnav-utils">
+          <a href="/rss.xml" onclick="return openRssFeed(event)">📡 RSS 2.0</a>
+          <a href="/webservice/products.xml" onclick="return openXmlApi(event)">🌐 XML API</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: TRANG CHỦ BÁN HÀNG ==================== -->
+    <section id="tab-store">
+      <!-- Cụm Banner Khuyến Mãi chuẩn TGDD -->
+      <div class="promo-banners">
+        <div class="banner-main">
+          <div class="banner-content">
+            <span class="promo-pill">KHUYẾN MÃI ONLINE</span>
+            <h2>Săn Flagship Chính Hãng<br/>Giảm Ngay Đến 3.5 Triệu</h2>
+            <p>Trả góp 0% duyệt nhanh 5 phút • Thu cũ đổi mới trợ giá cao • Bảo hành 1 đổi 1 trong 30 ngày.</p>
+            <div class="banner-btns">
+              <button class="btn-banner-white" onclick="quickFilterHot()">🔥 Xem deal bán chạy</button>
+              <button class="btn-banner-ghost" onclick="toggleChatbot(true)">🤖 Nhờ AI chọn máy</button>
+            </div>
+          </div>
+          <div class="banner-visual">
+            <img src="images/phones/iphone16promax.png" alt="iPhone 16 Pro Max" onclick="showDetail('DT001')" />
+            <img src="images/phones/s24ultra.jpg" alt="Galaxy S24 Ultra" onclick="showDetail('DT003')" />
+          </div>
+        </div>
+
+        <div class="banner-side">
+          <div class="side-card side-apple" onclick="selectBrand('DM01')">
+            <div>
+              <span class="side-tag">Apple Authorized</span>
+              <h3>iPhone 16 Series</h3>
+              <p>Sẵn hàng đủ màu • Giao nhanh 1h</p>
+            </div>
+            <img src="images/phones/iphone16plus.png" alt="iPhone 16" />
+          </div>
+          <div class="side-card side-galaxy" onclick="selectBrand('DM02')">
+            <div>
+              <span class="side-tag">Quyền năng Galaxy AI</span>
+              <h3>Samsung Galaxy Mới</h3>
+              <p>Tặng sạc nhanh • Ưu đãi sinh viên</p>
+            </div>
+            <img src="images/phones/zflip6.png" alt="Galaxy Z Flip6" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dải thương hiệu điện thoại (Brand Logo Pills) -->
+      <div class="brand-strip" id="categoryPills"></div>
+
+      <!-- Khung Flash Sale Giá Sốc màu Đỏ Cam đặc trưng TGDD -->
+      <div id="flashSaleBox" class="flash-sale-box">
+        <div class="flash-header">
+          <div class="flash-title">⚡ KHUYẾN MÃI ONLINE GIÁ SỐC • BÁN CHẠY NHẤT</div>
+          <span class="flash-sub">Số lượng có hạn • Đặt online giữ giá tốt</span>
+        </div>
+        <div class="product-grid flash-grid" id="flashSaleGrid"></div>
+      </div>
+
+      <!-- Thanh lọc nhanh & sắp xếp gọn gàng -->
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <span class="filter-label">Lọc nhanh:</span>
+          <select id="selPrice" onchange="runSearch()">
+            <option value="0">Tất cả mức giá</option>
+            <option value="15000000">Dưới 15 triệu</option>
+            <option value="25000000">Dưới 25 triệu</option>
+            <option value="36000000">Dưới 36 triệu</option>
+          </select>
+          <select id="selMode" onchange="runSearch()">
+            <option value="all">Tất cả sản phẩm</option>
+            <option value="banchay">🔥 Sản phẩm bán chạy</option>
+            <option value="dangban">✅ Đang kinh doanh</option>
+          </select>
+          <select id="selSort" onchange="runSearch()">
+            <option value="default">Xếp theo: Nổi bật</option>
+            <option value="bestseller">Bán chạy nhất</option>
+            <option value="price_asc">Giá thấp đến cao</option>
+            <option value="price_desc">Giá cao đến thấp</option>
+          </select>
+          <button id="btnResetFilter" class="btn-link hidden" onclick="resetSearch()">✕ Bỏ lọc</button>
+        </div>
+        <div class="filter-summary">
+          <strong id="lblMatchCount">10</strong> điện thoại
+          <span id="searchTraceBadge" class="trace-pill hidden"><code id="lblXpathTrace"></code> • <span id="lblElapsed">0</span>ms</span>
+        </div>
+      </div>
+
+      <!-- Lưới sản phẩm chuẩn Thế Giới Di Động -->
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: SO SÁNH ĐIỆN THOẠI ==================== -->
+    <section id="tab-compare" class="hidden">
+      <div class="box-white">
+        <div class="sec-head">
+          <h3>⚖️ So sánh thông số &amp; Chấm điểm AI</h3>
+          <button class="btn btn-outline" onclick="clearCompare()">Xóa tất cả</button>
+        </div>
+        <div id="compareContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GIỎ HÀNG & ĐẶT MUA ==================== -->
+    <section id="tab-cart" class="hidden">
+      <div class="cart-container">
+        <div class="box-white">
+          <div class="sec-head">
+            <h3>🛒 Giỏ hàng của bạn</h3>
+            <button class="btn-link" onclick="switchTab('store')">← Mua thêm sản phẩm khác</button>
+          </div>
+          <div id="cartTableWrap"></div>
+        </div>
+
+        <div class="box-white">
+          <h3>Thông tin nhận hàng</h3>
+          <div class="form-stack">
+            <div class="form-row-2">
+              <div>
+                <label>Họ và tên người nhận *</label>
+                <input id="chkName" class="input" value="Phạm Hữu Nguyên" placeholder="Nhập họ tên" />
+              </div>
+              <div>
+                <label>Số điện thoại *</label>
+                <input id="chkPhone" class="input" value="0905123456" placeholder="Nhập số điện thoại" />
+              </div>
+            </div>
+            <div>
+              <label>Địa chỉ giao tận nơi (hoặc nhận tại siêu thị) *</label>
+              <input id="chkAddr" class="input" value="48 Cao Thắng, Quận Hải Châu, Đà Nẵng" />
+            </div>
+            <div>
+              <label>Hình thức thanh toán</label>
+              <select id="chkMethod" class="input">
+                <option>Thanh toán tiền mặt khi nhận hàng (COD)</option>
+                <option>Chuyển khoản ngân hàng / VietQR</option>
+                <option>Trả góp 0% qua thẻ tín dụng</option>
+              </select>
+            </div>
+            <button class="btn-buy-big" onclick="submitOrder()">
+              <strong>ĐẶT HÀNG NGAY</strong>
+              <span>Giao nhanh tận nơi hoặc nhận tại cửa hàng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRA CỨU & HỦY ĐƠN HÀNG ==================== -->
+    <section id="tab-orders" class="hidden">
+      <div class="box-white">
+        <div class="sec-head">
+          <h3>📦 Lịch sử mua hàng &amp; Tra cứu đơn</h3>
+          <div style="display:flex; gap:8px;">
+            <input id="txtOrderFilter" class="input" style="width:240px" placeholder="Tìm theo Mã đơn / SĐT / Tên..." oninput="renderOrders()" />
+            <a class="btn btn-outline" href="/xslt/DonHang" onclick="return openXsltPage('DonHang', '', event)">🖨️ Bản in XSLT</a>
+          </div>
+        </div>
+        <div id="ordersListWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 24H CÔNG NGHỆ & RSS ==================== -->
+    <section id="tab-news" class="hidden">
+      <div class="box-white">
+        <div class="sec-head">
+          <h3>📰 24h Công nghệ &amp; Tư vấn chọn mua</h3>
+          <div style="display:flex; gap:8px;">
+            <a class="btn btn-yellow" href="/rss.xml" onclick="return openRssFeed(event)">📡 RSS Feed 2.0</a>
+            <a class="btn btn-outline" href="/xslt/TinTuc" onclick="return openXsltPage('TinTuc', '', event)">🖨️ Xem XSLT</a>
+          </div>
+        </div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: HỎI ĐÁP & CHĂM SÓC KHÁCH HÀNG ==================== -->
+    <section id="tab-cskh" class="hidden">
+      <div class="grid-2">
+        <div class="box-white">
+          <h3>🎧 Gửi câu hỏi tư vấn &amp; Hỗ trợ bảo hành</h3>
+          <div class="form-stack">
+            <input id="csName" class="input" placeholder="Họ và tên của bạn *" />
+            <div class="form-row-2">
+              <input id="csPhone" class="input" placeholder="Số điện thoại *" />
+              <input id="csEmail" class="input" placeholder="Email (không bắt buộc)" />
+            </div>
+            <select id="csTopic" class="input">
+              <option>Tư vấn chọn mua điện thoại</option>
+              <option>Thủ tục trả góp 0% lãi suất</option>
+              <option>Chính sách bảo hành &amp; đổi trả</option>
+              <option>Thu cũ đổi mới lên đời</option>
+            </select>
+            <textarea id="csContent" class="input" rows="4" placeholder="Nhập câu hỏi hoặc yêu cầu hỗ trợ..."></textarea>
+            <button class="btn btn-yellow" style="padding:11px;font-size:14px;" onclick="submitCskh()">Gửi yêu cầu hỗ trợ</button>
+          </div>
+        </div>
+        <div class="box-white">
+          <div class="sec-head">
+            <h3>💬 Hỏi đáp gần đây</h3>
+            <a class="btn btn-outline" href="/xslt/ChamSocKH" onclick="return openXsltPage('ChamSocKH', '', event)">🖨️ Báo cáo XSLT</a>
+          </div>
+          <div id="cskhListWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: QUẢN TRỊ HỆ THỐNG XML ==================== -->
+    <section id="tab-admin" class="hidden">
+      <div id="adminLoginBox" class="box-white" style="max-width:420px; margin:24px auto;">
+        <h3 style="text-align:center;">🔐 Đăng nhập Quản trị Cửa hàng</h3>
+        <p style="font-size:12.5px; color:var(--muted); text-align:center; margin-top:0;">Tài khoản quản lý: <code>admin</code> / <code>123456</code></p>
+        <div class="form-stack">
+          <input id="admUser" class="input" value="admin" placeholder="Tên đăng nhập" />
+          <input id="admPass" type="password" class="input" value="123456" placeholder="Mật khẩu" />
+          <button class="btn btn-yellow" style="padding:11px;" onclick="doAdminLogin()">Đăng nhập</button>
+        </div>
+      </div>
+
+      <div id="adminWorkspace" class="hidden">
+        <div class="admin-bar">
+          <div>
+            <strong>⚙️ QUẢN TRỊ CỬA HÀNG &amp; DỮ LIỆU XML</strong>
+            <div id="admWelcome" style="font-size:12px; color:#475467;"></div>
+          </div>
+          <div class="admin-tabs">
+            <button class="btn btn-yellow" id="admBtn-phones" onclick="showAdminSub('phones')">📱 Sản phẩm</button>
+            <button class="btn btn-outline" id="admBtn-orders" onclick="showAdminSub('orders')">📦 Đơn hàng</button>
+            <button class="btn btn-outline" id="admBtn-news" onclick="showAdminSub('news')">📰 Tin tức &amp; CSKH</button>
+            <button class="btn btn-outline" id="admBtn-xsd" onclick="showAdminSub('xsd')">🛡️ Kiểm định 12 XSD &amp; SQL</button>
+            <button class="btn btn-outline" id="admBtn-xslt" onclick="showAdminSub('xslt')">🖨️ Báo cáo 12 XSLT</button>
+          </div>
+        </div>
+
+        <!-- Admin 1: Sản phẩm -->
+        <div id="adm-sub-phones" class="box-white">
+          <h3>📱 Cập nhật danh mục điện thoại (DienThoai.xml)</h3>
+          <div class="grid-4" style="margin-bottom:12px;">
+            <input id="fMaDT" class="input" placeholder="Mã máy (Trống = tự tạo)" />
+            <input id="fTenDT" class="input" placeholder="Tên điện thoại *" />
+            <select id="fHangSX" class="input"><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>OPPO</option><option>Vivo</option><option>Realme</option></select>
+            <input id="fDonGia" type="number" class="input" placeholder="Giá bán (VNĐ) *" value="22990000" />
+            <input id="fChip" class="input" placeholder="Vi xử lý" value="Apple A18 Pro" />
+            <input id="fRam" class="input" placeholder="RAM" value="12GB" />
+            <input id="fBoNho" class="input" placeholder="Bộ nhớ" value="256GB" />
+            <input id="fPin" class="input" placeholder="Dung lượng pin" value="5000 mAh" />
+            <input id="fSoLuong" type="number" class="input" placeholder="Tồn kho" value="20" />
+            <select id="fBanChay" class="input"><option value="Có">Bán chạy: Có</option><option value="Không">Bán chạy: Không</option></select>
+            <select id="fTrangThai" class="input"><option>Đang bán</option><option>Tạm hết hàng</option><option>Ngừng kinh doanh</option></select>
+            <select id="fHinhAnh" class="input">
+              <option>iphone16promax.png</option><option>s24ultra.jpg</option><option>xiaomi14tpro.jpg</option>
+              <option>oppofindx8.jpg</option><option>galaxya55.jpeg</option><option>iphone16plus.png</option>
+              <option>zflip6.png</option><option>vivov40.png</option><option>iphone15.png</option><option>realme13pro.png</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button class="btn btn-yellow" onclick="saveAdminPhone()">💾 Lưu sản phẩm</button>
+            <button class="btn btn-outline" onclick="clearPhoneForm()">Làm mới</button>
+          </div>
+          <div id="admPhonesTable"></div>
+        </div>
+
+        <!-- Admin 2: Đơn hàng -->
+        <div id="adm-sub-orders" class="box-white hidden">
+          <h3>📦 Duyệt &amp; Cập nhật đơn hàng</h3>
+          <div id="admOrdersTable"></div>
+        </div>
+
+        <!-- Admin 3: Tin tức & CSKH -->
+        <div id="adm-sub-news" class="box-white hidden">
+          <div class="grid-2">
+            <div>
+              <h3>📰 Đăng bài 24h Công nghệ</h3>
+              <div class="form-stack" style="margin-bottom:14px;">
+                <input id="nTieuDe" class="input" placeholder="Tiêu đề bài viết *" />
+                <input id="nDanhMuc" class="input" value="Tư vấn chọn mua" placeholder="Chuyên mục" />
+                <input id="nTomTat" class="input" placeholder="Tóm tắt ngắn *" />
+                <textarea id="nNoiDung" class="input" rows="3" placeholder="Nội dung chi tiết..."></textarea>
+                <button class="btn btn-yellow" onclick="saveAdminNews()">Đăng tin mới</button>
+              </div>
+              <div id="admNewsList"></div>
+            </div>
+            <div>
+              <h3>🎧 Phản hồi khách hàng</h3>
+              <div id="admCskhList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin 4: 12 XSD & SQL Sync -->
+        <div id="adm-sub-xsd" class="box-white hidden">
+          <div class="sec-head">
+            <h3>🛡️ Kiểm định 12 lược đồ XSD • Xuất tệp XML/HTML • Đồng bộ 2 chiều SQL Server</h3>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input id="txtSqlServer" class="input" style="width:190px;padding:7px 10px;" value=".\MSSQLSERVER01" title="Tên SQL Server Instance" placeholder="Tên SQL Server..." />
+              <button class="btn btn-primary" onclick="syncSqlToXml()">📥 SQL Server → Xuất 12 XML</button>
+              <button class="btn btn-yellow" onclick="syncXmlToSql()">📤 12 XML → Đổ vào SQL Server</button>
+              <button class="btn btn-outline" onclick="loadXsdValidation()">🔄 Kiểm tra XSD</button>
+            </div>
+          </div>
+          <div id="xmlFolderNote" style="padding:9px 13px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; font-size:12.5px; color:#344054;">
+            📂 <strong>12 tệp XML gốc:</strong> <code id="lblDataDir">WebApp\Data</code> &nbsp;|&nbsp;
+            <strong>Thư mục Xuất:</strong> <code id="lblExportDir">WebApp\Export</code> &nbsp;|&nbsp;
+            <strong>Thư mục Sao lưu (Backup):</strong> <code id="lblBackupDir">WebApp\Backups</code>
+          </div>
+          <div style="padding:12px 14px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong>🗄️ Sao lưu (Backup) &amp; Phục hồi (Restore) dữ liệu trung gian chống mất dữ liệu</strong>
+                <div style="font-size:12px; color:#475467; margin-top:2px;">Tự động chụp Snapshot trước khi đồng bộ SQL ↔ XML, kiểm định Staging XSD và bọc Transaction ROLLBACK bảo vệ dữ liệu 100%.</div>
+              </div>
+              <button class="btn btn-yellow" onclick="createXmlBackup()">💾 Tạo bản Backup ngay (.ZIP)</button>
+            </div>
+            <div id="backupListWrap" style="margin-top:10px;"></div>
+          </div>
+          <div id="syncSqlAlert" class="hidden" style="padding:12px; background:#ecfdf5; border:1px solid #10b981; border-radius:8px; margin-bottom:14px; font-size:13px;"></div>
+          <div id="xsdTableWrap"></div>
+        </div>
+
+        <!-- Admin 5: 12 XSLT -->
+        <div id="adm-sub-xslt" class="box-white hidden">
+          <div class="sec-head">
+            <h3>🖨️ Xem trực tuyến &amp; Xuất tệp HTML từ 12 biểu mẫu XSLT</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="selXsltReport" class="input" onchange="previewXslt()" style="width:230px;">
+                <option value="DienThoai">1. XSLTDienThoai.xslt</option>
+                <option value="DanhMuc">2. XSLTDanhMuc.xslt</option>
+                <option value="DonHang">3. XSLTDonHang.xslt</option>
+                <option value="ChiTietDonHang">4. XSLTChiTietDonHang.xslt</option>
+                <option value="TinTuc">5. XSLTTinTuc.xslt</option>
+                <option value="ChamSocKH">6. XSLTChamSocKH.xslt</option>
+                <option value="LichSuChatbot">7. XSLTLichSuChatbot.xslt</option>
+                <option value="KhachHang">8. XSLTKhachHang.xslt</option>
+                <option value="NhaCungCap">9. XSLTNhaCungCap.xslt</option>
+                <option value="PhieuNhap">10. XSLTPhieuNhap.xslt</option>
+                <option value="NhanVien">11. XSLTNhanVien.xslt</option>
+                <option value="TaiKhoan">12. XSLTTaiKhoan.xslt</option>
+              </select>
+              <input id="txtXsltFilter" class="input" style="width:180px;" placeholder="Từ khóa lọc..." oninput="previewXslt()" />
+              <button class="btn btn-yellow" onclick="exportCurrentXsltHtml()">💾 Xuất ra file .HTML</button>
+              <button class="btn btn-outline" onclick="openXsltNewTab()">🌐 Mở trang riêng</button>
+            </div>
+          </div>
+          <iframe id="xsltFrame" style="width:100%; height:520px; border:1px solid #e4e7ec; border-radius:10px; background:#fff;"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CHI TIẾT SẢN PHẨM CHUẨN TGDD -->
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="detailModalContent"></div>
+  </div>
+
+  <!-- CHATBOT TƯ VẤN AI NỔI GÓC PHẢI -->
+  <button class="chatbot-fab" onclick="toggleChatbot()">
+    <span style="font-size:18px;">🤖</span> Tư vấn AI
+  </button>
+  <div id="chatbotDrawer" class="chatbot-drawer hidden">
+    <div class="chat-hdr">
+      <div>
+        <strong>🤖 Trợ lý AI Tư vấn chọn máy</strong>
+        <div style="font-size:11px; opacity:0.85;">Hỗ trợ chọn cấu hình, giá tốt &amp; tra cứu đơn</div>
+      </div>
+      <button class="chat-close" onclick="toggleChatbot(false)">✕</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg msg-ai">Xin chào! Mình có thể gợi ý điện thoại theo tầm giá, nhu cầu chụp ảnh/chơi game hoặc kiểm tra đơn hàng (VD: <code>DH003</code>) giúp bạn 👋</div>
+    </div>
+    <div class="chat-chips">
+      <span class="chip-q" onclick="quickAsk('Điện thoại dưới 18 triệu chụp ảnh đẹp pin trâu')">📱 Dưới 18tr chụp đẹp</span>
+      <span class="chip-q" onclick="quickAsk('So sánh iPhone 16 Pro Max và Samsung S24 Ultra')">⚖️ 16 Pro Max vs S24U</span>
+      <span class="chip-q" onclick="quickAsk('Máy chơi game mạnh giá tốt')">🎮 Máy chơi game</span>
+      <span class="chip-q" onclick="quickAsk('Kiểm tra đơn hàng DH003')">📦 Tra đơn DH003</span>
+    </div>
+    <div class="chat-input-bar">
+      <input id="chatInput" class="input" placeholder="Nhập nhu cầu tìm máy..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="btn btn-yellow" onclick="sendChat()">Gửi</button>
+    </div>
+  </div>
+
+  <!-- FOOTER CHUẨN BÁN LẺ THẾ GIỚI DI ĐỘNG -->
+  <footer class="tgdd-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Tổng đài hỗ trợ miễn phí</h4>
+        <p>Gọi mua hàng: <strong class="hotline">1900 232 460</strong> (7:30 - 22:00)</p>
+        <p>Bảo hành &amp; Kỹ thuật: <strong class="hotline">1900 232 464</strong> (8:00 - 21:30)</p>
+      </div>
+      <div>
+        <h4>Chính sách mua hàng</h4>
+        <p>• Bảo hành chính hãng 12 - 18 tháng</p>
+        <p>• Lỗi 1 đổi 1 trong 30 ngày đầu</p>
+        <p>• Hỗ trợ trả góp 0% &amp; Giao nhanh toàn quốc</p>
+      </div>
+      <div>
+        <h4>Tích hợp Dữ liệu XML</h4>
+        <p><a href="/rss.xml" onclick="return openRssFeed(event)">• Kênh tin tức RSS 2.0 (/rss.xml)</a></p>
+        <p><a href="/webservice/products.xml" onclick="return openXmlApi(event)">• Danh mục XML API (/webservice/products.xml)</a></p>
+        <p><a href="/xslt/DienThoai" onclick="return openXsltPage('DienThoai', '', event)">• Báo cáo XSLT trực tuyến (/xslt/DienThoai)</a></p>
+      </div>
+      <div>
+        <h4>Nhóm thực hiện đồ án (UTE - ĐHĐN)</h4>
+        <p><strong>Phạm Hữu Nguyên</strong> — MSSV: 23115053122327 (TK)</p>
+        <p><strong>Huỳnh Công Vũ</strong> — MSSV: 2415053122151</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/xml-offline.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

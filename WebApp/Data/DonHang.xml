@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <DonHang>
+    <MaDH>DH001</MaDH>
+    <MaKH>KH001</MaKH>
+    <TenKhach>Nguyễn Văn Hùng</TenKhach>
+    <SDTGiaoHang>0905888111</SDTGiaoHang>
+    <DiaChiGiao>32 Hàm Nghi, Thanh Khê, Đà Nẵng</DiaChiGiao>
+    <NgayDat>2026-12-10 09:30</NgayDat>
+    <PhuongThuc>Chuyển khoản QR Ngân hàng</PhuongThuc>
+    <TongTien>51980000</TongTien>
+    <TrangThai>Hoàn thành</TrangThai>
+    <LyDoHuy></LyDoHuy>
+  </DonHang>
+  <DonHang>
+    <MaDH>DH002</MaDH>
+    <MaKH>KH002</MaKH>
+    <TenKhach>Trần Thị Thu Hà</TenKhach>
+    <SDTGiaoHang>0913777222</SDTGiaoHang>
+    <DiaChiGiao>104 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</DiaChiGiao>
+    <NgayDat>2026-12-12 14:15</NgayDat>
+    <PhuongThuc>Thanh toán khi nhận (COD)</PhuongThuc>
+    <TongTien>29990000</TongTien>
+    <TrangThai>Đang giao</TrangThai>
+    <LyDoHuy></LyDoHuy>
+  </DonHang>
+  <DonHang>
+    <MaDH>DH003</MaDH>
+    <MaKH>KH003</MaKH>
+    <TenKhach>Lê Minh Tuấn</TenKhach>
+    <SDTGiaoHang>0935666333</SDTGiaoHang>
+    <DiaChiGiao>19 Hoàng Diệu, Hải Châu, Đà Nẵng</DiaChiGiao>
+    <NgayDat>2026-12-15 16:40</NgayDat>
+    <PhuongThuc>Chuyển khoản QR Ngân hàng</PhuongThuc>
+    <TongTien>42480000</TongTien>
+    <TrangThai>Chờ xác nhận</TrangThai>
+    <LyDoHuy></LyDoHuy>
+  </DonHang>
+  <DonHang>
+    <MaDH>DH004</MaDH>
+    <MaKH>KH004</MaKH>
+    <TenKhach>Phạm Thị Ngọc Mai</TenKhach>
+    <SDTGiaoHang>0982555444</SDTGiaoHang>
+    <DiaChiGiao>75 Phan Châu Trinh, Đà Nẵng</DiaChiGiao>
+    <NgayDat>2026-12-16 10:20</NgayDat>
+    <PhuongThuc>Thanh toán khi nhận (COD)</PhuongThuc>
+    <TongTien>25990000</TongTien>
+    <TrangThai>Đã hủy</TrangThai>
+    <LyDoHuy>Khách đổi sang nâng cấp bản iPhone 16 Pro Max</LyDoHuy>
+  </DonHang>
+  <DonHang>
+    <MaDH>DH005</MaDH>
+    <MaKH>KH005</MaKH>
+    <TenKhach>Đặng Quốc Khánh</TenKhach>
+    <SDTGiaoHang>0979444555</SDTGiaoHang>
+    <DiaChiGiao>210 Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</DiaChiGiao>
+    <NgayDat>2026-12-17 08:45</NgayDat>
+    <PhuongThuc>Trả góp 0% qua thẻ tín dụng</PhuongThuc>
+    <TongTien>44680000</TongTien>
+    <TrangThai>Chờ xác nhận</TrangThai>
+    <LyDoHuy></LyDoHuy>
+  </DonHang>
+</NewDataSet>

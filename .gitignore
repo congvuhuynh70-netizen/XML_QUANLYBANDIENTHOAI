@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+BaiNop_GoogleDrive/
+BaiNop_TronBo/
+BaoCao/
+VideoDemo/
+WebApp/Export/
+WebApp/Backups/
+WebApp/Data/LastSynced_*.sql
+Link*.txt
